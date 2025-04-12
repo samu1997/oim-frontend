@@ -1,0 +1,32 @@
+<mat-card class="login-card">
+  <h2>Login</h2>
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <!-- Email Field -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Email</mat-label>
+      <input autocomplete="off" matInput type="email" formControlName="email" placeholder="Enter your email" />
+      <mat-error *ngIf="email?.invalid && email?.touched">
+        {{ email?.hasError("required") ? "Email is required" : "Enter a valid email" }}
+      </mat-error>
+    </mat-form-field>
+
+    <!-- Password Field -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Password</mat-label>
+      <input autocomplete="off" matInput [type]="hide ? 'password' : 'text'" formControlName="password" placeholder="Enter your password" />
+      <button mat-icon-button matSuffix (click)="hide = !hide" type="button">
+        <mat-icon>{{ hide ? "visibility" : "visibility_off" }}</mat-icon>
+      </button>
+      <mat-error *ngIf="password?.invalid && password?.touched">
+        {{ password?.hasError("required") ? "Password is required" : "Password must be at least 6 characters" }}
+      </mat-error>
+    </mat-form-field>
+    <mat-error *ngIf="!loginData.status">
+      {{ loginData.message }}
+    </mat-error>
+
+    <!-- Login Button -->
+    <button mat-raised-button color="primary" class="full-width" type="submit" [disabled]="loginForm.invalid">Login</button>
+  </form>
+</mat-card>
