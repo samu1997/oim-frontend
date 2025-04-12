@@ -1,33 +1,63 @@
 <ng-container *ngIf="buttonStyle === 'mat-raised-button'">
-  <button [ngClass]="CSSClass" mat-raised-button [color]="color" [disabled]="disabled" (click)="handleClick()">
+  <button
+    [ngClass]="CSSClass"
+    mat-raised-button
+    [color]="color"
+    [disabled]="disabled"
+    (click)="handleClick()"
+  >
     <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
     {{ label }}
   </button>
 </ng-container>
 
 <ng-container *ngIf="buttonStyle === 'mat-stroked-button'">
-  <button [ngClass]="CSSClass" mat-stroked-button [color]="color" [disabled]="disabled" (click)="handleClick()">
+  <button
+    [ngClass]="CSSClass"
+    mat-stroked-button
+    [color]="color"
+    [disabled]="disabled"
+    (click)="handleClick()"
+  >
     <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
     {{ label }}
   </button>
 </ng-container>
 
 <ng-container *ngIf="buttonStyle === 'mat-flat-button'">
-  <button [ngClass]="CSSClass" mat-flat-button [color]="color" [disabled]="disabled" (click)="handleClick()">
+  <button
+    [ngClass]="CSSClass"
+    mat-flat-button
+    [color]="color"
+    [disabled]="disabled"
+    (click)="handleClick()"
+  >
     <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
     {{ label }}
   </button>
 </ng-container>
 
 <ng-container *ngIf="buttonStyle === 'mat-button'">
-  <button [ngClass]="CSSClass" mat-button [color]="color" [disabled]="disabled" (click)="handleClick()">
+  <button
+    [ngClass]="CSSClass"
+    mat-button
+    [color]="color"
+    [disabled]="disabled"
+    (click)="handleClick()"
+  >
     <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
     {{ label }}
   </button>
 </ng-container>
 
 <ng-container *ngIf="buttonStyle === 'mat-icon-button' && icon">
-  <button [ngClass]="CSSClass" mat-icon-button [color]="color" [disabled]="disabled" (click)="handleClick()">
+  <button
+    [ngClass]="CSSClass"
+    mat-icon-button
+    [color]="color"
+    [disabled]="disabled"
+    (click)="handleClick()"
+  >
     <mat-icon>{{ icon }}</mat-icon>
     <ng-content *ngIf="label">{{ label }}</ng-content>
   </button>

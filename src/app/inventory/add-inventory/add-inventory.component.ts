@@ -4,8 +4,6 @@ import { Component } from '@angular/core';
   selector: 'app-add-inventory',
   standalone: false,
   templateUrl: './add-inventory.component.html',
-  styleUrl: './add-inventory.component.css'
+  styleUrl: './add-inventory.component.css',
 })
-export class AddInventoryComponent {
-
-}
+export class AddInventoryComponent {}

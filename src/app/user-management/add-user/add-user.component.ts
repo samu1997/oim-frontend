@@ -4,8 +4,6 @@ import { Component } from '@angular/core';
   selector: 'app-add-user',
   standalone: false,
   templateUrl: './add-user.component.html',
-  styleUrl: './add-user.component.css'
+  styleUrl: './add-user.component.css',
 })
-export class AddUserComponent {
-
-}
+export class AddUserComponent {}

@@ -8,9 +8,8 @@ describe('ListInventoryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ListInventoryComponent]
-    })
-    .compileComponents();
+      declarations: [ListInventoryComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ListInventoryComponent);
     component = fixture.componentInstance;

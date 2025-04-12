@@ -4,8 +4,6 @@ import { Component } from '@angular/core';
   selector: 'app-list-user',
   standalone: false,
   templateUrl: './list-user.component.html',
-  styleUrl: './list-user.component.css'
+  styleUrl: './list-user.component.css',
 })
-export class ListUserComponent {
-
-}
+export class ListUserComponent {}

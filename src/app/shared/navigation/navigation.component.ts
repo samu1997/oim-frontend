@@ -1,16 +1,45 @@
-import { Component } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
+import { Component } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Observable } from 'rxjs';
+import { User } from '../../core/models/user.model';
+import { CartItem } from '../../core/models/order.model';
 
 @Component({
-  selector: "app-navigation",
+  selector: 'app-navigation',
   standalone: false,
-  templateUrl: "./navigation.component.html",
-  styleUrl: "./navigation.component.css",
+  templateUrl: './navigation.component.html',
+  styleUrl: './navigation.component.css',
 })
 export class NavigationComponent {
-  constructor(private router: Router, private route: ActivatedRoute) {}
+  currentUser$: Observable<User | null>;
+  isAdmin$: Observable<boolean>;
+  cartItems$: Observable<CartItem[]>;
+  cartItemCount$: Observable<number>;
+  isMobileMenuOpen = false;
+
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private authService: AuthService,
+    private orderService: OrderService,
+  ) {
+    this.currentUser$ = this.authService.currentUser$;
+    this.isAdmin$ = this.currentUser$.pipe(map(user => user?.role === 'admin'));
+    this.cartItems$ = this.orderService.cartItems$;
+    this.cartItemCount$ = this.cartItems$.pipe(
+      map(items => items.reduce((count, item) => count + item.quantity, 0)),
+    );
+  }
 
   onClick(id: string) {
     this.router.navigate([id], { relativeTo: this.route });
+  }
+
+  toggleMobileMenu(): void {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+  }
+
+  logout(): void {
+    // this.authService.logout();
   }
 }

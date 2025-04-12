@@ -1,16 +1,180 @@
 .example-spacer {
-   flex: 1 1 auto;
+  flex: 1 1 auto;
 }
 
 .container {
-   width: 100%;
-   max-width: 1200px;
-   margin: 0 auto;
-   padding: 0px 16px;
-   display: flex;
-   align-items: center;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0px 16px;
+  display: flex;
+  align-items: center;
 }
 
 .header-label {
-   padding-right: 24px;
+  padding-right: 24px;
+}
+
+.header-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 64px;
+  padding: 0 16px;
+  position: relative;
+  z-index: 100;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.logo-container .app-title {
+  text-decoration: none;
+  color: white;
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin-left: 8px;
+}
+
+.mobile-menu-btn {
+  display: none;
+}
+
+.desktop-nav {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.desktop-nav .nav-links {
+  display: flex;
+  gap: 8px;
+}
+
+.desktop-nav .nav-links a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.desktop-nav .nav-links a.active {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.user-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-actions .cart-btn {
+  margin-right: 8px;
+}
+
+.user-actions .user-menu-btn {
+  display: flex;
+  align-items: center;
+}
+
+.user-actions .user-menu-btn .user-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.user-actions .user-menu-btn .username {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-nav {
+  position: fixed;
+  top: 0;
+  left: -280px;
+  width: 280px;
+  height: 100vh;
+  background-color: white;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-nav.open {
+  transform: translateX(280px);
+}
+
+.mobile-nav .mobile-nav-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: #00acc1;
+}
+
+.mobile-nav .mobile-nav-content {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+.mobile-nav .mobile-nav-content a {
+  justify-content: flex-start;
+  padding: 12px 16px;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.mobile-nav .mobile-nav-content a.active {
+  background-color: rgba(0, 172, 193, 0.1);
+  color: #00acc1;
+}
+
+.mobile-nav .mobile-nav-content a mat-icon {
+  margin-right: 16px;
+}
+
+.mobile-nav .mobile-nav-content .nav-section-label {
+  padding: 16px 16px 8px;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.mobile-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+
+@media (max-width: 959px) {
+  .desktop-nav {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: block;
+  }
+}
+
+@media (max-width: 599px) {
+  .header-toolbar {
+    padding: 0 8px;
+    height: 56px;
+  }
+
+  .user-actions .user-menu-btn .username {
+    display: none;
+  }
 }

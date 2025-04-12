@@ -8,9 +8,8 @@ describe('ListUserComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ListUserComponent]
-    })
-    .compileComponents();
+      declarations: [ListUserComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ListUserComponent);
     component = fixture.componentInstance;

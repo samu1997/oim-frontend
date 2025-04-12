@@ -1,13 +1,13 @@
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 
 @Component({
-  selector: "app-dashboard",
+  selector: 'app-dashboard',
   standalone: false,
-  templateUrl: "./dashboard.component.html",
-  styleUrl: "./dashboard.component.css",
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent {
   onClick() {
-    console.log("Method not implemented.");
+    console.log('Method not implemented.');
   }
 }

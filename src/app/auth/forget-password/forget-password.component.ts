@@ -1,35 +1,40 @@
-import { Component, OnInit } from "@angular/core";
-import { FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { ActivatedRoute, Router } from "@angular/router";
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 
-import { jwtDecode } from "jwt-decode";
+import { jwtDecode } from 'jwt-decode';
 
-import { AuthService } from "../../core/services/auth/auth.service";
+import { AuthService } from '../../core/services/auth/auth.service';
 
 @Component({
-  selector: "app-forget-password",
+  selector: 'app-forget-password',
   standalone: false,
-  templateUrl: "./forget-password.component.html",
-  styleUrl: "./forget-password.component.css",
+  templateUrl: './forget-password.component.html',
+  styleUrl: './forget-password.component.css',
 })
 export class ForgetPasswordComponent implements OnInit {
   passwordMismatchError: boolean = false;
   resetPasswordForm: FormGroup;
   token: string | null = null;
-  userEmail: string | null = "";
+  userEmail: string | null = '';
   hide: boolean = true;
 
-  constructor(private route: ActivatedRoute, private fb: FormBuilder, private authService: AuthService, private router: Router) {
+  constructor(
+    private route: ActivatedRoute,
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router,
+  ) {
     this.resetPasswordForm = this.fb.group({
-      email: ["", [Validators.email]],
-      password: ["", [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ["", [Validators.required]],
+      email: ['', [Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', [Validators.required]],
     });
   }
 
   ngOnInit() {
-    this.route.queryParamMap.subscribe((params) => {
-      this.token = params.get("token");
+    this.route.queryParamMap.subscribe(params => {
+      this.token = params.get('token');
       if (this.token) {
         const decodedToken: { email: string; exp: number; iat: number } = jwtDecode(this.token);
         this.userEmail = decodedToken.email;
@@ -42,13 +47,13 @@ export class ForgetPasswordComponent implements OnInit {
 
   // Getter methods for form controls (for easy access in template)
   get email() {
-    return this.resetPasswordForm.get("email");
+    return this.resetPasswordForm.get('email');
   }
   get password() {
-    return this.resetPasswordForm.get("password");
+    return this.resetPasswordForm.get('password');
   }
   get confirmPassword() {
-    return this.resetPasswordForm.get("confirmPassword");
+    return this.resetPasswordForm.get('confirmPassword');
   }
 
   onSubmit() {
@@ -59,14 +64,20 @@ export class ForgetPasswordComponent implements OnInit {
     if (this.resetPasswordForm.valid) {
       this.passwordMismatchError = false;
 
-      this.authService.activate({ activationToken: this.token || "", password: this.resetPasswordForm.value.password, email: this.resetPasswordForm.value.email }).subscribe({
-        next: (data) => {
-          console.log("Reset Password Success", data);
-          if (data.status) {
-            this.router.navigate(["/auth/login"]);
-          }
-        },
-      });
+      this.authService
+        .activate({
+          activationToken: this.token || '',
+          password: this.resetPasswordForm.value.password,
+          email: this.resetPasswordForm.value.email,
+        })
+        .subscribe({
+          next: data => {
+            console.log('Reset Password Success', data);
+            if (data.status) {
+              this.router.navigate(['/auth/login']);
+            }
+          },
+        });
     }
   }
 }
