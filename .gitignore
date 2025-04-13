@@ -1,2 +1,5 @@
 node_modules
 .angular
+dist
+package-lock.json
+.angular/cache/19.2.3/oim-frontend/.tsbuildinfo
