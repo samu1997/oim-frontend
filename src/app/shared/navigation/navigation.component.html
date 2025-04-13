@@ -30,31 +30,55 @@
   <!-- Desktop Navigation -->
   <div class="desktop-nav">
     <nav class="nav-links">
-      <a mat-button routerLink="/dashboard" routerLinkActive="active">
-        <mat-icon>dashboard</mat-icon>
-        <span>Dashboard</span>
-      </a>
-      <a mat-button routerLink="/inventory" routerLinkActive="active">
-        <mat-icon>inventory_2</mat-icon>
-        <span>Inventory</span>
-      </a>
-      <a mat-button routerLink="/orders/history" routerLinkActive="active">
-        <mat-icon>history</mat-icon>
-        <span>Order History</span>
-      </a>
-      <a mat-button routerLink="/orders/status" routerLinkActive="active">
-        <mat-icon>receipt</mat-icon>
-        <span>Track Orders</span>
-      </a>
+      <app-button
+        icon="dashboard"
+        buttonStyle="mat-button"
+        label="Dashboard"
+        routerLinkActive="active"
+        routerLink="/dashboard"
+        (buttonClick)="onClick('dashboard')"
+      />
+      <app-button
+        icon="inventory_2"
+        buttonStyle="mat-button"
+        label="Inventory"
+        routerLinkActive="active"
+        routerLink="/inventory"
+        (buttonClick)="onClick('inventory')"
+      />
+      <app-button
+        icon="history"
+        buttonStyle="mat-button"
+        label="Order History"
+        routerLinkActive="active"
+        routerLink="/orders/history"
+        (buttonClick)="onClick('/orders/history')"
+      />
+      <app-button
+        icon="receipt"
+        buttonStyle="mat-button"
+        label="Track Orders"
+        routerLinkActive="active"
+        routerLink="/orders/status"
+        (buttonClick)="onClick('/orders/status')"
+      />
       <ng-container *ngIf="isAdmin$ | async">
-        <a mat-button routerLink="/admin/orders" routerLinkActive="active">
-          <mat-icon>supervisor_account</mat-icon>
-          <span>Manage Orders</span>
-        </a>
-        <a mat-button routerLink="/admin/roles" routerLinkActive="active">
-          <mat-icon>admin_panel_settings</mat-icon>
-          <span>User Management</span>
-        </a>
+        <app-button
+          icon="supervisor_account"
+          buttonStyle="mat-button"
+          label="Manage Orders"
+          routerLinkActive="active"
+          routerLink="/admin/orders"
+          (buttonClick)="onClick('/admin/orders')"
+        />
+        <app-button
+          icon="admin_panel_settings"
+          buttonStyle="mat-button"
+          label="User Management"
+          routerLinkActive="active"
+          routerLink="/admin/roles"
+          (buttonClick)="onClick('/admin/roles')"
+        />
       </ng-container>
     </nav>
   </div>
@@ -62,11 +86,8 @@
   <!-- User Actions -->
   <div class="user-actions">
     <a mat-icon-button routerLink="/cart" class="cart-btn">
-      <mat-icon
-        [matBadge]="cartItemCount$ | async"
-        matBadgeColor="accent"
-        [matBadgeHidden]="(cartItemCount$ | async) === 0"
-      >
+      <mat-icon aria-hidden="true" matBadge="cartItemCount$ | async" matBadgeColor="accent">
+        <!-- [matBadgeHidden]="(cartItemCount$ | async) === 0" -->
         shopping_cart
       </mat-icon>
     </a>
@@ -94,69 +115,78 @@
 <div class="mobile-nav" [class.open]="isMobileMenuOpen">
   <div class="mobile-nav-header">
     <span>Menu</span>
-    <button mat-icon-button (click)="toggleMobileMenu()">
-      <mat-icon>close</mat-icon>
-    </button>
+    <app-button icon="close" buttonStyle="mat-icon-button" (buttonClick)="toggleMobileMenu()" />
   </div>
   <mat-divider></mat-divider>
   <div class="mobile-nav-content">
-    <a mat-button routerLink="/dashboard" routerLinkActive="active" (click)="toggleMobileMenu()">
-      <mat-icon>dashboard</mat-icon>
-      <span>Dashboard</span>
-    </a>
-    <a mat-button routerLink="/inventory" routerLinkActive="active" (click)="toggleMobileMenu()">
-      <mat-icon>inventory_2</mat-icon>
-      <span>Inventory</span>
-    </a>
-    <a
-      mat-button
+    <app-button
+      icon="dashboard"
+      buttonStyle="mat-button"
+      label="Dashboard"
+      routerLinkActive="active"
+      routerLink="/dashboard"
+      (buttonClick)="onClick('dashboard'); toggleMobileMenu()"
+    />
+    <app-button
+      icon="inventory_2"
+      buttonStyle="mat-button"
+      label="Inventory"
+      routerLinkActive="active"
+      routerLink="/inventory"
+      (buttonClick)="onClick('inventory'); toggleMobileMenu()"
+    />
+    <app-button
+      icon="history"
+      buttonStyle="mat-button"
+      label="Order History"
+      routerLinkActive="active"
       routerLink="/orders/history"
+      (buttonClick)="onClick('/orders/history'); toggleMobileMenu()"
+    />
+    <app-button
+      icon="receipt"
+      buttonStyle="mat-button"
+      label="Track Orders"
       routerLinkActive="active"
-      (click)="toggleMobileMenu()"
-    >
-      <mat-icon>history</mat-icon>
-      <span>Order History</span>
-    </a>
-    <a
-      mat-button
       routerLink="/orders/status"
-      routerLinkActive="active"
-      (click)="toggleMobileMenu()"
-    >
-      <mat-icon>receipt</mat-icon>
-      <span>Track Orders</span>
-    </a>
+      (buttonClick)="onClick('/orders/status'); toggleMobileMenu()"
+    />
     <ng-container *ngIf="isAdmin$ | async">
       <mat-divider></mat-divider>
       <div class="nav-section-label">Admin</div>
-      <a
-        mat-button
+      <app-button
+        icon="supervisor_account"
+        buttonStyle="mat-button"
+        label="Manage Orders"
+        routerLinkActive="active"
         routerLink="/admin/orders"
+        (buttonClick)="onClick('/admin/orders'); toggleMobileMenu()"
+      />
+      <app-button
+        icon="admin_panel_settings"
+        buttonStyle="mat-button"
+        label="User Management"
         routerLinkActive="active"
-        (click)="toggleMobileMenu()"
-      >
-        <mat-icon>supervisor_account</mat-icon>
-        <span>Manage Orders</span>
-      </a>
-      <a
-        mat-button
         routerLink="/admin/roles"
-        routerLinkActive="active"
-        (click)="toggleMobileMenu()"
-      >
-        <mat-icon>admin_panel_settings</mat-icon>
-        <span>User Management</span>
-      </a>
+        (buttonClick)="onClick('/admin/roles'); toggleMobileMenu()"
+      />
     </ng-container>
     <mat-divider></mat-divider>
-    <a mat-button routerLink="/profile" routerLinkActive="active" (click)="toggleMobileMenu()">
-      <mat-icon>person</mat-icon>
-      <span>Profile</span>
-    </a>
-    <a mat-button (click)="logout()">
-      <mat-icon>exit_to_app</mat-icon>
-      <span>Logout</span>
-    </a>
+    <app-button
+      routerLink="/profile"
+      routerLinkActive="active"
+      icon="person"
+      buttonStyle="mat-button"
+      label="Profile"
+      (buttonClick)="toggleMobileMenu(); onClick('/profile')"
+    />
+
+    <app-button
+      icon="exit_to_app"
+      buttonStyle="mat-button"
+      label="Logout"
+      (buttonClick)="logout()"
+    />
   </div>
 </div>
 

@@ -1,33 +1,43 @@
-import { inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { Injectable } from '@angular/core';
+
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, catchError, Observable, tap, throwError } from 'rxjs';
+import { Router } from '@angular/router';
+
 import { jwtDecode } from 'jwt-decode';
-import { isPlatformBrowser } from '@angular/common';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+import { User } from '../../models/user.model';
+import { localStorageService } from '../common/localstorage';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly platformId = inject(PLATFORM_ID);
+  private currentUserSubject = new BehaviorSubject<User | null>(null);
+  private isAuthenticatedSubject = new BehaviorSubject<boolean>(false);
+
+  // Exposed observables for components to subscribe to
+  currentUser$ = this.currentUserSubject.asObservable();
+  isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
+
   private readonly apiUrl = 'http://localhost:4201/auth';
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(
+    private readonly http: HttpClient,
+    private router: Router,
+    private snackBar: MatSnackBar,
+    public localStorageService: localStorageService,
+  ) {}
 
   storeToken(token: string): void {
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('token', token);
-    }
+    this.localStorageService.setCustomToken('token', token);
   }
   getToken(): string | null {
-    if (isPlatformBrowser(this.platformId)) {
-      return localStorage.getItem('token');
-    }
-    return null;
+    return this.localStorageService.getCustomToken('token');
   }
   deleteToken(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.removeItem('token');
-    }
+    this.localStorageService.removeCustomToken('token');
   }
 
   isTokenExpired(): boolean {
@@ -41,10 +51,66 @@ export class AuthService {
   }
 
   login(data: { email: string; password: string }): Observable<any> {
-    return this.http.post(`${this.apiUrl}/login`, data);
+    return this.http.post<{ token: string; user: User }>(`${this.apiUrl}/login`, data).pipe(
+      tap(response => {
+        this.setSession(response);
+        this.currentUserSubject.next(response.user);
+        this.isAuthenticatedSubject.next(true);
+        this.snackBar.open('Login successful', 'Close', { duration: 3000 });
+      }),
+      catchError(error => {
+        this.snackBar.open(error.error.message || 'Login failed', 'Close', { duration: 3000 });
+        return throwError(error);
+      }),
+    );
   }
 
   activate(data: { activationToken: string; email: string; password: string }): Observable<any> {
     return this.http.post(`${this.apiUrl}/activate`, data);
+  }
+
+  logout(): void {
+    this.localStorageService.removeCustomToken('token');
+    this.localStorageService.removeCustomToken('user');
+    this.localStorageService.removeCustomToken('expiresAt');
+
+    this.currentUserSubject.next(null);
+    this.isAuthenticatedSubject.next(false);
+    this.router.navigate(['/auth/login']);
+    this.snackBar.open('You have been logged out', 'Close', { duration: 3000 });
+  }
+
+  checkAuthStatus(): void {
+    const token = this.localStorageService.getCustomToken('token');
+    const expiresAt = this.localStorageService.getCustomToken('expiresAt');
+    const user = this.localStorageService.getCustomToken('user');
+
+    if (token && expiresAt && new Date().getTime() < +expiresAt) {
+      // Token is still valid
+      this.currentUserSubject.next(user ? JSON.parse(user) : null);
+      this.isAuthenticatedSubject.next(true);
+    } else if (token) {
+      // Token has expired
+      this.logout();
+    }
+  }
+
+  // Helper method to get current user
+  get currentUser(): User | null {
+    return this.currentUserSubject.value;
+  }
+
+  // Helper method to check if user is admin
+  isAdmin(): boolean {
+    return this.currentUser?.role === 'admin';
+  }
+
+  private setSession(authResult: { token: string; user: User }): void {
+    // Set token expiration to 24 hours from now
+    const expiresAt = new Date().getTime() + 24 * 60 * 60 * 1000;
+
+    this.localStorageService.setCustomToken('token', authResult.token);
+    this.localStorageService.setCustomToken('user', JSON.stringify(authResult.user));
+    this.localStorageService.setCustomToken('expiresAt', expiresAt.toString());
   }
 }

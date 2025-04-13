@@ -1,8 +1,11 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { User } from '../../core/models/user.model';
 import { CartItem } from '../../core/models/order.model';
+import { AuthService } from '../../core/services/auth/auth.service';
+import { OrderService } from '../../core/services/order/order-service.service';
 
 @Component({
   selector: 'app-navigation',
@@ -24,10 +27,10 @@ export class NavigationComponent {
     private orderService: OrderService,
   ) {
     this.currentUser$ = this.authService.currentUser$;
-    this.isAdmin$ = this.currentUser$.pipe(map(user => user?.role === 'admin'));
+    this.isAdmin$ = this.currentUser$.pipe(map((user: any) => user?.role === 'admin'));
     this.cartItems$ = this.orderService.cartItems$;
     this.cartItemCount$ = this.cartItems$.pipe(
-      map(items => items.reduce((count, item) => count + item.quantity, 0)),
+      map((items: any) => items.reduce((count: any, item: any) => count + item.quantity, 0)),
     );
   }
 
@@ -40,6 +43,6 @@ export class NavigationComponent {
   }
 
   logout(): void {
-    // this.authService.logout();
+    this.authService.logout();
   }
 }

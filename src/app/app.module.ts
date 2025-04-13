@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule, provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/http';
+import { RouterModule } from '@angular/router';
 
 import { AppRoutingModule } from './app-routing.module';
 import { SharedModule } from './shared/shared.module';
@@ -43,6 +44,7 @@ import { MatStepperModule } from '@angular/material/stepper';
     BrowserModule,
     AppRoutingModule,
     SharedModule,
+    RouterModule,
     MatButtonModule,
     MatCardModule,
     MatCheckboxModule,

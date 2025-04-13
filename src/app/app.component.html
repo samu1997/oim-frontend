@@ -1,6 +1,14 @@
-<ng-container *ngIf="showNavbar">
+<!-- <ng-container *ngIf="showNavbar">
   <app-navigation />
 </ng-container>
 <div class="container mat-elevation-z4">
   <router-outlet />
+</div> -->
+
+<div class="app-container">
+  <app-navigation *ngIf="showNavbar"></app-navigation>
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+  <!-- <app-footer *ngIf="isAuthenticated"></app-footer> -->
 </div>

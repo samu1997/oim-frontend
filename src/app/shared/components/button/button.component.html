@@ -7,7 +7,7 @@
     (click)="handleClick()"
   >
     <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
-    {{ label }}
+    <span>{{ label }}</span>
   </button>
 </ng-container>
 
@@ -20,7 +20,7 @@
     (click)="handleClick()"
   >
     <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
-    {{ label }}
+    <span>{{ label }}</span>
   </button>
 </ng-container>
 
@@ -33,7 +33,7 @@
     (click)="handleClick()"
   >
     <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
-    {{ label }}
+    <span>{{ label }}</span>
   </button>
 </ng-container>
 
@@ -46,7 +46,7 @@
     (click)="handleClick()"
   >
     <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
-    {{ label }}
+    <span>{{ label }}</span>
   </button>
 </ng-container>
 
@@ -59,6 +59,8 @@
     (click)="handleClick()"
   >
     <mat-icon>{{ icon }}</mat-icon>
-    <ng-content *ngIf="label">{{ label }}</ng-content>
+    <ng-content *ngIf="label"
+      ><span>{{ label }}</span></ng-content
+    >
   </button>
 </ng-container>
