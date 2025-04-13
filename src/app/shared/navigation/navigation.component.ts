@@ -27,7 +27,9 @@ export class NavigationComponent {
     private orderService: OrderService,
   ) {
     this.currentUser$ = this.authService.currentUser$;
-    this.isAdmin$ = this.currentUser$.pipe(map((user: any) => user?.role === 'admin'));
+    this.isAdmin$ = this.currentUser$.pipe(
+      map((user: any) => user?.role === 'admin' || user?.role === 'superAdmin'),
+    );
     this.cartItems$ = this.orderService.cartItems$;
     this.cartItemCount$ = this.cartItems$.pipe(
       map((items: any) => items.reduce((count: any, item: any) => count + item.quantity, 0)),
