@@ -11,7 +11,7 @@ import { tap } from 'rxjs/operators';
 })
 export class UserService {
   private readonly apiUrl = 'http://localhost:4201';
-  private usersUrl = `${this.apiUrl}/users`;
+  private usersUrl = `${this.apiUrl}/user`;
 
   constructor(
     private http: HttpClient,

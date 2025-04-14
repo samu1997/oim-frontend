@@ -67,8 +67,12 @@
   <!-- User Actions -->
   <div class="user-actions">
     <a mat-icon-button routerLink="/cart" class="cart-btn">
-      <mat-icon aria-hidden="true" matBadge="cartItemCount$ | async" matBadgeColor="accent">
-        <!-- [matBadgeHidden]="(cartItemCount$ | async) === 0" -->
+      <mat-icon
+        aria-hidden="true"
+        [matBadge]="cartItemCount$ | async"
+        [matBadgeHidden]="(cartItemCount$ | async) === 0"
+        matBadgeColor="accent"
+      >
         shopping_cart
       </mat-icon>
     </a>
@@ -80,7 +84,7 @@
       <mat-icon>arrow_drop_down</mat-icon>
     </button>
     <mat-menu #userMenu="matMenu">
-      <a mat-menu-item routerLink="/profile">
+      <a mat-menu-item routerLink="/user" (click)="onClick('/user')">
         <mat-icon>person</mat-icon>
         <span>Profile</span>
       </a>
@@ -154,12 +158,12 @@
     </ng-container>
     <mat-divider></mat-divider>
     <app-button
-      routerLink="/profile"
+      routerLink="/user"
       routerLinkActive="active"
       icon="person"
       buttonStyle="mat-button"
       label="Profile"
-      (buttonClick)="toggleMobileMenu(); onClick('/profile')"
+      (buttonClick)="toggleMobileMenu(); onClick('/user')"
     />
 
     <app-button

@@ -26,6 +26,11 @@ const routes: Routes = [
       import('./user-management/user-management.module').then(m => m.UserManagementModule),
     canActivate: [authenticatedGuard],
   },
+  {
+    path: 'user',
+    loadChildren: () => import('./user/user.module').then(m => m.UserModule),
+    canActivate: [authenticatedGuard],
+  },
   { path: '**', redirectTo: 'dashboard' }, // Catch-all route
 ];
 

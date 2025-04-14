@@ -1,12 +1,14 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 
 import { InventoryRoutingModule } from './inventory-routing.module';
 import { AddInventoryComponent } from './add-inventory/add-inventory.component';
 import { ListInventoryComponent } from './list-inventory/list-inventory.component';
+import { MaterialModule } from '../material.module';
 
 @NgModule({
   declarations: [AddInventoryComponent, ListInventoryComponent],
-  imports: [CommonModule, InventoryRoutingModule],
+  imports: [CommonModule, ReactiveFormsModule, InventoryRoutingModule, MaterialModule],
 })
 export class InventoryModule {}

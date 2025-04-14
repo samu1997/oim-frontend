@@ -1,0 +1,189 @@
+.profile-container {
+   max-width: 800px;
+   margin: 0 auto;
+   padding: 16px;
+}
+
+.profile-header {
+   margin-bottom: 24px;
+}
+
+.profile-header h1 {
+   margin: 0;
+   font-size: 1.75rem;
+   font-weight: 400;
+   color: #333;
+}
+
+.loading-container {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   padding: 48px 0;
+}
+
+.loading-container p {
+   margin-top: 16px;
+   color: rgba(0, 0, 0, 0.6);
+}
+
+.profile-card {
+   margin-bottom: 24px;
+}
+
+.profile-layout {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 32px;
+}
+
+.profile-image-section {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+}
+
+.profile-image-section .profile-image-container {
+   position: relative;
+   width: 160px;
+   height: 160px;
+   margin-bottom: 16px;
+}
+
+.profile-image-section .profile-image-container .profile-image {
+   width: 100%;
+   height: 100%;
+   border-radius: 50%;
+   background-size: cover;
+   background-position: center;
+   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.profile-image-section .profile-image-container .change-photo-btn {
+   position: absolute;
+   bottom: 0;
+   right: 0;
+   transform: translate(25%, 25%);
+}
+
+.profile-image-section .role-badge {
+   display: inline-block;
+   padding: 4px 12px;
+   border-radius: 16px;
+   font-size: 0.875rem;
+   font-weight: 500;
+}
+
+.profile-image-section .role-badge.role-admin {
+   background-color: #bbdefb;
+   color: #1565c0;
+}
+
+.profile-image-section .role-badge.role-employee {
+   background-color: #e0e0e0;
+   color: #424242;
+}
+
+.profile-form-section {
+   flex: 1;
+   min-width: 300px;
+}
+
+.profile-form-section .form-field {
+   width: 100%;
+   margin-bottom: 16px;
+}
+
+.profile-form-section .profile-actions {
+   display: flex;
+   justify-content: flex-end;
+   gap: 16px;
+   margin-top: 24px;
+}
+
+.account-info-card mat-card-content {
+   padding: 16px;
+   color: #fff
+}
+
+.account-info-grid {
+   display: grid;
+   grid-template-columns: repeat(2, 1fr);
+   gap: 24px;
+}
+
+.account-info-grid .info-item {
+   display: flex;
+   flex-direction: column;
+}
+
+.account-info-grid .info-item .label {
+   font-size: 0.875rem;
+   color: rgba(255, 251, 251, 0.6);
+   margin-bottom: 4px;
+}
+
+.account-info-grid .info-item .value {
+   font-size: 1rem;
+}
+
+.avatar-menu-content {
+   padding: 16px;
+}
+
+.avatar-menu-content h3 {
+   margin: 0 0 16px;
+   font-size: 1rem;
+   font-weight: 500;
+}
+
+.avatar-menu-content .avatar-grid {
+   display: grid;
+   grid-template-columns: repeat(2, 1fr);
+   gap: 8px;
+}
+
+.avatar-menu-content .avatar-grid .avatar-option {
+   cursor: pointer;
+   border-radius: 4px;
+   padding: 4px;
+}
+
+.avatar-menu-content .avatar-grid .avatar-option.selected {
+   background-color: rgba(0, 172, 193, 0.1);
+}
+
+.avatar-menu-content .avatar-grid .avatar-option.selected .avatar-preview {
+   border: 2px solid #00acc1;
+}
+
+.avatar-menu-content .avatar-grid .avatar-option .avatar-preview {
+   width: 60px;
+   height: 60px;
+   border-radius: 50%;
+   background-size: cover;
+   background-position: center;
+   border: 2px solid transparent;
+}
+
+@media (max-width: 599px) {
+   .profile-container {
+      padding: 8px;
+   }
+
+   .profile-layout {
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+   }
+
+   .profile-form-section {
+      width: 100%;
+   }
+
+   .account-info-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+   }
+}
