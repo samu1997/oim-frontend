@@ -72,7 +72,6 @@ export class ForgetPasswordComponent implements OnInit {
         })
         .subscribe({
           next: data => {
-            console.log('Reset Password Success', data);
             if (data.status) {
               this.router.navigate(['/auth/login']);
             }

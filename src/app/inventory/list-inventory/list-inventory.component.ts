@@ -7,7 +7,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 
-import { ApiService } from '../../core/services/api/api.service';
 import { InventoryFilter, InventoryItem } from '../../core/models/inventory.model';
 import { InventoryService } from '../../core/services/inventory/inventory.service';
 import { OrderService } from '../../core/services/order/order-service.service';
@@ -15,6 +14,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { CartItem } from '../../core/models/order.model';
 
 import { loadInventory } from '../../core/redux/actions/inventory.actions';
+import {
+  selectInventoryItems,
+  selectInventoryLoading,
+} from '../../core/redux/selectors/inventory.selector';
+import { InventoryState } from '../../core/redux/reducers/inventory.reducer';
 
 @Component({
   selector: 'app-list-inventory',
@@ -38,32 +42,21 @@ export class ListInventoryComponent {
   ];
 
   inventory$: Observable<any[]>;
+  inveltoryLoading$: Observable<boolean>;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  // Inventory item images (randomly assigned)
-  itemImages = [
-    'https://images.unsplash.com/photo-1487017159836-4e23ece2e4cf',
-    'https://images.unsplash.com/photo-1517048676732-d65bc937f952',
-    'https://images.unsplash.com/photo-1431540015161-0bf868a2d407',
-    'https://images.unsplash.com/photo-1497215728101-856f4ea42174',
-    'https://images.unsplash.com/photo-1497366754035-f200968a6e72',
-    'https://images.unsplash.com/photo-1497366811353-6870744d04b2',
-  ];
-
   constructor(
-    private readonly apiService: ApiService,
     private inventoryService: InventoryService,
     private orderService: OrderService,
     private formBuilder: FormBuilder,
-    private snackBar: MatSnackBar,
     private router: Router,
     private route: ActivatedRoute,
-    private store: Store,
+    private store: Store<InventoryState>,
   ) {
-    this.inventory$ = this.store.select((state: any) => state.inventory.items);
-    console.log('this.inventory', this.inventory$);
+    this.inventory$ = this.store.select(selectInventoryItems);
+    this.inveltoryLoading$ = this.store.select(selectInventoryLoading);
 
     this.filterForm = this.formBuilder.group({
       search: [''],
@@ -73,9 +66,8 @@ export class ListInventoryComponent {
   }
 
   ngOnInit(): void {
-    // this.loadInventory();
     this.loadCategories();
-    this.store.dispatch(loadInventory());
+    this.store.dispatch(loadInventory({ filter: {} }));
 
     // Subscribe to filter form changes
     this.filterForm.valueChanges.subscribe(filters => {
@@ -92,26 +84,6 @@ export class ListInventoryComponent {
     this.router.navigate([id], { relativeTo: this.route });
   }
 
-  loadInventory(): void {
-    this.isLoading = true;
-    this.inventoryService.getInventoryItems().subscribe(
-      items => {
-        // Assign random images for visualization
-        this.inventoryItems = items.map(item => ({
-          ...item,
-          image: item.image || this.itemImages[Math.floor(Math.random() * this.itemImages.length)],
-        }));
-        this.dataSource.data = this.inventoryItems;
-        this.isLoading = false;
-      },
-      error => {
-        console.error('Error loading inventory:', error);
-        this.snackBar.open('Failed to load inventory items', 'Close', { duration: 3000 });
-        this.isLoading = false;
-      },
-    );
-  }
-
   loadCategories(): void {
     this.inventoryService.getCategories().subscribe(
       categories => {
@@ -126,21 +98,7 @@ export class ListInventoryComponent {
   applyFilter(filterValue: InventoryFilter): void {
     this.isLoading = true;
 
-    this.inventoryService.getInventoryItems(filterValue).subscribe(
-      items => {
-        // Assign random images for visualization
-        this.inventoryItems = items.map(item => ({
-          ...item,
-          image: item.image || this.itemImages[Math.floor(Math.random() * this.itemImages.length)],
-        }));
-        this.dataSource.data = this.inventoryItems;
-        this.isLoading = false;
-      },
-      error => {
-        console.error('Error filtering inventory:', error);
-        this.isLoading = false;
-      },
-    );
+    this.store.dispatch(loadInventory({ filter: filterValue }));
   }
 
   clearFilters(): void {
@@ -149,7 +107,7 @@ export class ListInventoryComponent {
       category: '',
       status: '',
     });
-    this.loadInventory();
+    this.store.dispatch(loadInventory({ filter: {} }));
   }
 
   addToCart(item: InventoryItem): void {

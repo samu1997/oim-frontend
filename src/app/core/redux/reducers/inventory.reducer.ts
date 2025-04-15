@@ -5,7 +5,7 @@ import {
   loadInventoryFailure,
 } from '../actions/inventory.actions';
 
-interface InventoryState {
+export interface InventoryState {
   items: any[];
   loading: boolean;
   error: any;
@@ -17,14 +17,30 @@ const initialInventoryState: InventoryState = {
   error: null,
 };
 
+const itemImages = [
+  'https://images.unsplash.com/photo-1487017159836-4e23ece2e4cf',
+  'https://images.unsplash.com/photo-1517048676732-d65bc937f952',
+  'https://images.unsplash.com/photo-1431540015161-0bf868a2d407',
+  'https://images.unsplash.com/photo-1497215728101-856f4ea42174',
+  'https://images.unsplash.com/photo-1497366754035-f200968a6e72',
+  'https://images.unsplash.com/photo-1497366811353-6870744d04b2',
+];
+
 const _inventoryReducer = createReducer(
   initialInventoryState,
   on(loadInventory, state => ({ ...state, loading: true })),
-  on(loadInventorySuccess, (state, { items }) => ({
-    ...state,
-    items,
-    loading: false,
-  })),
+  on(loadInventorySuccess, (state, { items }) => {
+    // Assign random images for visualization
+    const temp_items = items?.map(item => ({
+      ...item,
+      image: item.image || itemImages[Math.floor(Math.random() * itemImages.length)],
+    }));
+    return {
+      ...state,
+      items: temp_items,
+      loading: false,
+    };
+  }),
   on(loadInventoryFailure, (state, { error }) => ({
     ...state,
     error,

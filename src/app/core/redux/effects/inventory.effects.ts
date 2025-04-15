@@ -9,14 +9,15 @@ import {
   loadInventorySuccess,
   loadInventoryFailure,
 } from '../actions/inventory.actions';
+import { InventoryFilter } from '../../models/inventory.model';
 
 @Injectable()
 export class InventoryEffects {
   loadInventory$ = createEffect(() =>
     this.actions$.pipe(
       ofType(loadInventory),
-      mergeMap(() =>
-        this.inventoryService.getInventoryItems().pipe(
+      mergeMap(({ filter }) =>
+        this.inventoryService.getInventoryItems(filter).pipe(
           map(items => loadInventorySuccess({ items })),
           catchError(error => of(loadInventoryFailure({ error }))),
         ),

@@ -1,3 +1,11 @@
-export const selectItems = (state: { items: any }) => state.items;
-export const selectLoading = (state: { loading: any }) => state.loading;
-export const selectError = (state: { error: any }) => state.error;
+import { createSelector } from '@ngrx/store';
+
+export const selectInventoryState = (state: any) => state.inventory;
+
+export const selectInventoryItems = createSelector(selectInventoryState, (state: any) => {
+  return state?.items;
+});
+
+export const selectInventoryLoading = createSelector(selectInventoryState, (state: any) => {
+  return state?.loading;
+});

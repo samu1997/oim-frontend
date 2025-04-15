@@ -54,21 +54,21 @@
   </mat-card>
 
   <!-- Loading Spinner -->
-  <div class="loading-container" *ngIf="isLoading">
+  <div class="loading-container" *ngIf="inveltoryLoading$ | async">
     <mat-spinner></mat-spinner>
     <p>Loading inventory...</p>
   </div>
 
   <!-- Inventory List Table -->
-  <div class="inventory-table-container" *ngIf="!isLoading">
-    <div class="empty-state" *ngIf="dataSource.data.length === 0">
+  <div class="inventory-table-container" *ngIf="!(inveltoryLoading$ | async)">
+    <div class="empty-state" *ngIf="(inventory$ | async)?.length === 0">
       <mat-icon>inventory_2</mat-icon>
       <h2>No Inventory Items Found</h2>
       <p>Try adjusting your filters or come back later when new items are added.</p>
     </div>
 
-    <div class="inventory-grid" *ngIf="dataSource.data.length > 0">
-      <mat-card class="inventory-item-card" *ngFor="let item of dataSource.data">
+    <div class="inventory-grid" *ngIf="((inventory$ | async) ?? []).length > 0">
+      <mat-card class="inventory-item-card" *ngFor="let item of inventory$ | async">
         <div class="inventory-image-container">
           <img [src]="item.image" alt="{{ item.name }}" class="inventory-image" />
           <div class="status-badge" [ngClass]="getStatusClass(item.status)">
