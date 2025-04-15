@@ -37,7 +37,7 @@ export class ListInventoryComponent {
     'actions',
   ];
 
-  // inventory$: Observable<any[]>;
+  inventory$: Observable<any[]>;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -60,10 +60,10 @@ export class ListInventoryComponent {
     private snackBar: MatSnackBar,
     private router: Router,
     private route: ActivatedRoute,
-    // private store: Store,
+    private store: Store,
   ) {
-    // this.inventory$ = this.store.select((state: any) => state.inventory.items);
-    // console.log('this.inventory', this.inventory$);
+    this.inventory$ = this.store.select((state: any) => state.inventory.items);
+    console.log('this.inventory', this.inventory$);
 
     this.filterForm = this.formBuilder.group({
       search: [''],
@@ -73,9 +73,9 @@ export class ListInventoryComponent {
   }
 
   ngOnInit(): void {
-    this.loadInventory();
+    // this.loadInventory();
     this.loadCategories();
-    // this.store.dispatch(loadInventory());
+    this.store.dispatch(loadInventory());
 
     // Subscribe to filter form changes
     this.filterForm.valueChanges.subscribe(filters => {
