@@ -8,11 +8,18 @@ import {
   loadInventory,
   loadInventorySuccess,
   loadInventoryFailure,
+  loadCategory,
+  loadCategorySuccess,
+  loadCategoryFailure,
 } from '../actions/inventory.actions';
-import { InventoryFilter } from '../../models/inventory.model';
 
 @Injectable()
 export class InventoryEffects {
+  constructor(
+    private actions$: Actions,
+    private inventoryService: InventoryService,
+  ) {}
+
   loadInventory$ = createEffect(() =>
     this.actions$.pipe(
       ofType(loadInventory),
@@ -25,8 +32,15 @@ export class InventoryEffects {
     ),
   );
 
-  constructor(
-    private actions$: Actions,
-    private inventoryService: InventoryService,
-  ) {}
+  loadCategory$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(loadCategory),
+      mergeMap(() =>
+        this.inventoryService.getCategories().pipe(
+          map(category => loadCategorySuccess({ category })),
+          catchError(error => of(loadCategoryFailure({ error }))),
+        ),
+      ),
+    ),
+  );
 }

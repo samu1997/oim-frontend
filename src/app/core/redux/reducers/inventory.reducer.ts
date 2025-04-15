@@ -3,16 +3,21 @@ import {
   loadInventory,
   loadInventorySuccess,
   loadInventoryFailure,
+  loadCategory,
+  loadCategorySuccess,
+  loadCategoryFailure,
 } from '../actions/inventory.actions';
 
 export interface InventoryState {
   items: any[];
+  category: string[];
   loading: boolean;
   error: any;
 }
 
 const initialInventoryState: InventoryState = {
   items: [],
+  category: [],
   loading: false,
   error: null,
 };
@@ -42,6 +47,17 @@ const _inventoryReducer = createReducer(
     };
   }),
   on(loadInventoryFailure, (state, { error }) => ({
+    ...state,
+    error,
+    loading: false,
+  })),
+  on(loadCategory, state => ({ ...state, loading: true })),
+  on(loadCategorySuccess, (state, { category }) => ({
+    ...state,
+    category,
+    loading: false,
+  })),
+  on(loadCategoryFailure, (state, { error }) => ({
     ...state,
     error,
     loading: false,

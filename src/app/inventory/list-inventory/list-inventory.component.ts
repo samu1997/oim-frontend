@@ -13,8 +13,9 @@ import { OrderService } from '../../core/services/order/order-service.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CartItem } from '../../core/models/order.model';
 
-import { loadInventory } from '../../core/redux/actions/inventory.actions';
+import { loadCategory, loadInventory } from '../../core/redux/actions/inventory.actions';
 import {
+  selectInventoryCategory,
   selectInventoryItems,
   selectInventoryLoading,
 } from '../../core/redux/selectors/inventory.selector';
@@ -42,7 +43,8 @@ export class ListInventoryComponent {
   ];
 
   inventory$: Observable<any[]>;
-  inveltoryLoading$: Observable<boolean>;
+  category$: Observable<any[]>;
+  inventoryLoading$: Observable<boolean>;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -56,7 +58,8 @@ export class ListInventoryComponent {
     private store: Store<InventoryState>,
   ) {
     this.inventory$ = this.store.select(selectInventoryItems);
-    this.inveltoryLoading$ = this.store.select(selectInventoryLoading);
+    this.inventoryLoading$ = this.store.select(selectInventoryLoading);
+    this.category$ = this.store.select(selectInventoryCategory);
 
     this.filterForm = this.formBuilder.group({
       search: [''],
@@ -66,7 +69,7 @@ export class ListInventoryComponent {
   }
 
   ngOnInit(): void {
-    this.loadCategories();
+    this.store.dispatch(loadCategory());
     this.store.dispatch(loadInventory({ filter: {} }));
 
     // Subscribe to filter form changes
@@ -82,17 +85,6 @@ export class ListInventoryComponent {
 
   navigateToPage(id: string) {
     this.router.navigate([id], { relativeTo: this.route });
-  }
-
-  loadCategories(): void {
-    this.inventoryService.getCategories().subscribe(
-      categories => {
-        this.categories = categories;
-      },
-      error => {
-        console.error('Error loading categories:', error);
-      },
-    );
   }
 
   applyFilter(filterValue: InventoryFilter): void {
