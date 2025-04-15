@@ -1,6 +1,21 @@
 import { Action, createReducer, on } from '@ngrx/store';
-import { loadInventory, loadInventorySuccess, loadInventoryFailure } from './inventory.actions';
-import { initialInventoryState, InventoryState } from './inventory.state';
+import {
+  loadInventory,
+  loadInventorySuccess,
+  loadInventoryFailure,
+} from '../actions/inventory.actions';
+
+interface InventoryState {
+  items: any[];
+  loading: boolean;
+  error: any;
+}
+
+const initialInventoryState: InventoryState = {
+  items: [],
+  loading: false,
+  error: null,
+};
 
 const _inventoryReducer = createReducer(
   initialInventoryState,

@@ -13,8 +13,8 @@ import { SharedModule } from './shared/shared.module';
 import { AppComponent } from './app.component';
 
 import { jwtInterceptor } from './core/interceptor/jwt/jwt.interceptor';
-import { InventoryEffects } from './core/states/inventory/inventory.effects';
-import { inventoryReducer } from './core/states/inventory/inventory.reducer';
+import { InventoryEffects } from './core/redux/effects/inventory.effects';
+import { inventoryReducer } from './core/redux/reducers/inventory.reducer';
 
 @NgModule({
   declarations: [AppComponent],

@@ -9,8 +9,8 @@ import { AddInventoryComponent } from './add-inventory/add-inventory.component';
 import { ListInventoryComponent } from './list-inventory/list-inventory.component';
 import { MaterialModule } from '../material.module';
 
-import { inventoryReducer } from '../core/states/inventory/inventory.reducer';
-import { InventoryEffects } from '../core/states/inventory/inventory.effects';
+import { inventoryReducer } from '../core/redux/reducers/inventory.reducer';
+import { InventoryEffects } from '../core/redux/effects/inventory.effects';
 
 @NgModule({
   declarations: [AddInventoryComponent, ListInventoryComponent],

@@ -4,7 +4,11 @@ import { of } from 'rxjs';
 import { catchError, map, mergeMap } from 'rxjs/operators';
 
 import { InventoryService } from '../../services/inventory/inventory.service';
-import { loadInventory, loadInventorySuccess, loadInventoryFailure } from './inventory.actions';
+import {
+  loadInventory,
+  loadInventorySuccess,
+  loadInventoryFailure,
+} from '../actions/inventory.actions';
 
 @Injectable()
 export class InventoryEffects {

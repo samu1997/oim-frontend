@@ -14,7 +14,7 @@ import { OrderService } from '../../core/services/order/order-service.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CartItem } from '../../core/models/order.model';
 
-import { loadInventory } from '../../core/states/inventory/inventory.actions';
+import { loadInventory } from '../../core/redux/actions/inventory.actions';
 
 @Component({
   selector: 'app-list-inventory',
