@@ -5,13 +5,13 @@ import { Observable } from 'rxjs';
 import { User } from '../../models/user.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { tap } from 'rxjs/operators';
+import { environment } from '../../../../environments/environments';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserService {
-  private readonly apiUrl = 'http://localhost:4201';
-  private usersUrl = `${this.apiUrl}/user`;
+  private readonly apiUrl = `${environment.apiUrl}/user`;
 
   constructor(
     private http: HttpClient,
@@ -19,11 +19,11 @@ export class UserService {
   ) {}
 
   getCurrentUser(): Observable<User> {
-    return this.http.get<User>(`${this.usersUrl}/profile`);
+    return this.http.get<User>(`${this.apiUrl}/profile`);
   }
 
   updateProfile(userData: Partial<User>): Observable<User> {
-    return this.http.put<User>(`${this.usersUrl}/profile`, userData).pipe(
+    return this.http.put<User>(`${this.apiUrl}/profile`, userData).pipe(
       tap(response => {
         this.snackBar.open('Profile updated successfully', 'Close', { duration: 3000 });
       }),
@@ -32,15 +32,15 @@ export class UserService {
 
   // Admin methods
   getAllUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.usersUrl);
+    return this.http.get<User[]>(this.apiUrl);
   }
 
   getUserById(id: string): Observable<User> {
-    return this.http.get<User>(`${this.usersUrl}/${id}`);
+    return this.http.get<User>(`${this.apiUrl}/${id}`);
   }
 
   updateUserRole(userId: string, role: 'admin' | 'employee'): Observable<User> {
-    return this.http.put<User>(`${this.usersUrl}/${userId}/role`, { role }).pipe(
+    return this.http.put<User>(`${this.apiUrl}/${userId}/role`, { role }).pipe(
       tap(response => {
         this.snackBar.open(`User role updated to ${role}`, 'Close', { duration: 3000 });
       }),

@@ -2,7 +2,7 @@
   <div class="inventory-header">
     <h1>Inventory Items</h1>
     <div class="inventory-actions">
-      <a mat-raised-button color="primary" routerLink="/cart">
+      <a mat-raised-button color="primary" (click)="navigateToPage('/dashboard/cart')">
         <mat-icon>shopping_cart</mat-icon>
         View Cart
       </a>

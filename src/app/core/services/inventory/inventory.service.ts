@@ -3,13 +3,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { InventoryItem, InventoryFilter } from '../../models/inventory.model';
+import { environment } from '../../../../environments/environments';
 
 @Injectable({
   providedIn: 'root',
 })
 export class InventoryService {
-  private readonly apiUrl = 'http://localhost:4201';
-  private inventoryUrl = `${this.apiUrl}/inventory`;
+  private readonly apiUrl = `${environment.apiUrl}/inventory`;
 
   constructor(private http: HttpClient) {}
 
@@ -28,14 +28,14 @@ export class InventoryService {
       }
     }
 
-    return this.http.get<InventoryItem[]>(this.inventoryUrl, { params });
+    return this.http.get<InventoryItem[]>(this.apiUrl, { params });
   }
 
   getInventoryItem(id: string): Observable<InventoryItem> {
-    return this.http.get<InventoryItem>(`${this.inventoryUrl}/${id}`);
+    return this.http.get<InventoryItem>(`${this.apiUrl}/${id}`);
   }
 
   getCategories(): Observable<string[]> {
-    return this.http.get<string[]>(`${this.inventoryUrl}/categories`);
+    return this.http.get<string[]>(`${this.apiUrl}/categories`);
   }
 }

@@ -3,7 +3,7 @@
     <button mat-icon-button class="mobile-menu-btn" (click)="toggleMobileMenu()">
       <mat-icon>menu</mat-icon>
     </button>
-    <a routerLink="/dashboard" class="app-title">
+    <a class="app-title">
       <span>Office Inventory</span>
     </a>
   </div>
@@ -16,32 +16,28 @@
         buttonStyle="mat-button"
         label="Dashboard"
         routerLinkActive="active"
-        routerLink="/dashboard"
-        (buttonClick)="onClick('dashboard')"
+        (buttonClick)="navigateToPage('dashboard')"
       />
       <app-button
         icon="inventory_2"
         buttonStyle="mat-button"
         label="Inventory"
         routerLinkActive="active"
-        routerLink="/inventory"
-        (buttonClick)="onClick('inventory')"
+        (buttonClick)="navigateToPage('inventory')"
       />
       <app-button
         icon="history"
         buttonStyle="mat-button"
         label="Order History"
         routerLinkActive="active"
-        routerLink="/orders/history"
-        (buttonClick)="onClick('/orders/history')"
+        (buttonClick)="navigateToPage('/orders/history')"
       />
       <app-button
         icon="receipt"
         buttonStyle="mat-button"
         label="Track Orders"
         routerLinkActive="active"
-        routerLink="/orders/status"
-        (buttonClick)="onClick('/orders/status')"
+        (buttonClick)="navigateToPage('/orders/status')"
       />
       <ng-container *ngIf="isAdmin$ | async">
         <app-button
@@ -49,16 +45,14 @@
           buttonStyle="mat-button"
           label="Manage Orders"
           routerLinkActive="active"
-          routerLink="/admin/orders"
-          (buttonClick)="onClick('/admin/orders')"
+          (buttonClick)="navigateToPage('/admin/orders')"
         />
         <app-button
           icon="admin_panel_settings"
           buttonStyle="mat-button"
           label="User Management"
           routerLinkActive="active"
-          routerLink="/admin/roles"
-          (buttonClick)="onClick('/admin/roles')"
+          (buttonClick)="navigateToPage('/admin/roles')"
         />
       </ng-container>
     </nav>
@@ -66,9 +60,8 @@
 
   <!-- User Actions -->
   <div class="user-actions">
-    <a mat-icon-button routerLink="/cart" class="cart-btn">
+    <a mat-icon-button (click)="navigateToPage('dashboard/cart')" class="cart-btn">
       <mat-icon
-        aria-hidden="true"
         [matBadge]="cartItemCount$ | async"
         [matBadgeHidden]="(cartItemCount$ | async) === 0"
         matBadgeColor="accent"
@@ -84,7 +77,7 @@
       <mat-icon>arrow_drop_down</mat-icon>
     </button>
     <mat-menu #userMenu="matMenu">
-      <a mat-menu-item routerLink="/user" (click)="onClick('/user')">
+      <a mat-menu-item (click)="navigateToPage('/user')">
         <mat-icon>person</mat-icon>
         <span>Profile</span>
       </a>
@@ -109,32 +102,28 @@
       buttonStyle="mat-button"
       label="Dashboard"
       routerLinkActive="active"
-      routerLink="/dashboard"
-      (buttonClick)="onClick('dashboard'); toggleMobileMenu()"
+      (buttonClick)="navigateToPage('dashboard'); toggleMobileMenu()"
     />
     <app-button
       icon="inventory_2"
       buttonStyle="mat-button"
       label="Inventory"
       routerLinkActive="active"
-      routerLink="/inventory"
-      (buttonClick)="onClick('inventory'); toggleMobileMenu()"
+      (buttonClick)="navigateToPage('inventory'); toggleMobileMenu()"
     />
     <app-button
       icon="history"
       buttonStyle="mat-button"
       label="Order History"
       routerLinkActive="active"
-      routerLink="/orders/history"
-      (buttonClick)="onClick('/orders/history'); toggleMobileMenu()"
+      (buttonClick)="navigateToPage('/orders/history'); toggleMobileMenu()"
     />
     <app-button
       icon="receipt"
       buttonStyle="mat-button"
       label="Track Orders"
       routerLinkActive="active"
-      routerLink="/orders/status"
-      (buttonClick)="onClick('/orders/status'); toggleMobileMenu()"
+      (buttonClick)="navigateToPage('/orders/status'); toggleMobileMenu()"
     />
     <ng-container *ngIf="isAdmin$ | async">
       <mat-divider></mat-divider>
@@ -144,26 +133,23 @@
         buttonStyle="mat-button"
         label="Manage Orders"
         routerLinkActive="active"
-        routerLink="/admin/orders"
-        (buttonClick)="onClick('/admin/orders'); toggleMobileMenu()"
+        (buttonClick)="navigateToPage('/admin/orders'); toggleMobileMenu()"
       />
       <app-button
         icon="admin_panel_settings"
         buttonStyle="mat-button"
         label="User Management"
         routerLinkActive="active"
-        routerLink="/admin/roles"
-        (buttonClick)="onClick('/admin/roles'); toggleMobileMenu()"
+        (buttonClick)="navigateToPage('/admin/roles'); toggleMobileMenu()"
       />
     </ng-container>
     <mat-divider></mat-divider>
     <app-button
-      routerLink="/user"
       routerLinkActive="active"
       icon="person"
       buttonStyle="mat-button"
       label="Profile"
-      (buttonClick)="toggleMobileMenu(); onClick('/user')"
+      (buttonClick)="toggleMobileMenu(); navigateToPage('/user')"
     />
 
     <app-button

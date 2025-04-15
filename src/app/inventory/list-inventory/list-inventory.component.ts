@@ -1,8 +1,11 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
 
 import { ApiService } from '../../core/services/api/api.service';
 import { InventoryFilter, InventoryItem } from '../../core/models/inventory.model';
@@ -10,6 +13,8 @@ import { InventoryService } from '../../core/services/inventory/inventory.servic
 import { OrderService } from '../../core/services/order/order-service.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CartItem } from '../../core/models/order.model';
+
+import { loadInventory } from '../../core/states/inventory/inventory.actions';
 
 @Component({
   selector: 'app-list-inventory',
@@ -32,6 +37,8 @@ export class ListInventoryComponent {
     'actions',
   ];
 
+  // inventory$: Observable<any[]>;
+
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
@@ -51,10 +58,12 @@ export class ListInventoryComponent {
     private orderService: OrderService,
     private formBuilder: FormBuilder,
     private snackBar: MatSnackBar,
+    private router: Router,
+    private route: ActivatedRoute,
+    // private store: Store,
   ) {
-    this.apiService.getAllInventory().subscribe(data => {
-      console.log(data);
-    });
+    // this.inventory$ = this.store.select((state: any) => state.inventory.items);
+    // console.log('this.inventory', this.inventory$);
 
     this.filterForm = this.formBuilder.group({
       search: [''],
@@ -66,6 +75,7 @@ export class ListInventoryComponent {
   ngOnInit(): void {
     this.loadInventory();
     this.loadCategories();
+    // this.store.dispatch(loadInventory());
 
     // Subscribe to filter form changes
     this.filterForm.valueChanges.subscribe(filters => {
@@ -76,6 +86,10 @@ export class ListInventoryComponent {
   ngAfterViewInit() {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+  }
+
+  navigateToPage(id: string) {
+    this.router.navigate([id], { relativeTo: this.route });
   }
 
   loadInventory(): void {

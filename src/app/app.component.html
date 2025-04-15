@@ -1,5 +1,7 @@
 <div class="app-container">
-  <app-navigation *ngIf="showNavbar"></app-navigation>
+  <div class="app-header">
+    <app-navigation *ngIf="showNavbar"></app-navigation>
+  </div>
   <main class="main-content">
     <router-outlet></router-outlet>
   </main>

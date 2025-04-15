@@ -7,12 +7,13 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { Order, OrderFilter, CartItem } from '../../models/order.model';
 import { localStorageService } from '../common/localstorage';
+import { environment } from '../../../../environments/environments';
 
 @Injectable({
   providedIn: 'root',
 })
 export class OrderService {
-  private ordersUrl = `http://localhost:4201/orders`;
+  private ordersUrl = `${environment.apiUrl}/orders`;
 
   // Cart management
   private cartItemsSubject = new BehaviorSubject<CartItem[]>([]);

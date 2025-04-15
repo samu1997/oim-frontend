@@ -36,7 +36,7 @@ export class NavigationComponent {
     );
   }
 
-  onClick(id: string) {
+  navigateToPage(id: string) {
     this.router.navigate([id], { relativeTo: this.route });
   }
 

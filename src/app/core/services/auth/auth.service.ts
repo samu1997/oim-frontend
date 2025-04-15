@@ -9,6 +9,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { User } from '../../models/user.model';
 import { localStorageService } from '../common/localstorage';
+import { environment } from '../../../../environments/environments';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +22,7 @@ export class AuthService {
   currentUser$ = this.currentUserSubject.asObservable();
   isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
 
-  private readonly apiUrl = 'http://localhost:4201/auth';
+  private readonly apiUrl = `${environment.apiUrl}/auth`;
 
   constructor(
     private readonly http: HttpClient,
