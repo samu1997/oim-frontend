@@ -62,6 +62,7 @@
   <div class="user-actions">
     <a mat-icon-button (click)="navigateToPage('dashboard/cart')" class="cart-btn">
       <mat-icon
+        aria-hidden="false"
         [matBadge]="cartItemCount$ | async"
         [matBadgeHidden]="(cartItemCount$ | async) === 0"
         matBadgeColor="accent"
