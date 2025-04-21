@@ -85,7 +85,7 @@ export class CartComponent implements OnInit {
       response => {
         this.isSubmitting = false;
         this.snackBar.open('Order submitted successfully', 'Close', { duration: 3000 });
-        this.router.navigate(['/orders/status']);
+        this.router.navigate(['/dashboard/orders']);
       },
       error => {
         this.isSubmitting = false;

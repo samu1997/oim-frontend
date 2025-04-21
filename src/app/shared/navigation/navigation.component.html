@@ -30,14 +30,7 @@
         buttonStyle="mat-button"
         label="Order History"
         routerLinkActive="active"
-        (buttonClick)="navigateToPage('/orders/history')"
-      />
-      <app-button
-        icon="receipt"
-        buttonStyle="mat-button"
-        label="Track Orders"
-        routerLinkActive="active"
-        (buttonClick)="navigateToPage('/orders/status')"
+        (buttonClick)="navigateToPage('/dashboard/orders')"
       />
       <ng-container *ngIf="isAdmin$ | async">
         <app-button
@@ -117,14 +110,7 @@
       buttonStyle="mat-button"
       label="Order History"
       routerLinkActive="active"
-      (buttonClick)="navigateToPage('/orders/history'); toggleMobileMenu()"
-    />
-    <app-button
-      icon="receipt"
-      buttonStyle="mat-button"
-      label="Track Orders"
-      routerLinkActive="active"
-      (buttonClick)="navigateToPage('/orders/status'); toggleMobileMenu()"
+      (buttonClick)="navigateToPage('/dashboard/orders'); toggleMobileMenu()"
     />
     <ng-container *ngIf="isAdmin$ | async">
       <mat-divider></mat-divider>
