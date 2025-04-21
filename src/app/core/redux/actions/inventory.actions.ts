@@ -13,3 +13,13 @@ export const loadInventoryFailure = createAction(
   '[Inventory] Load Inventory Failure',
   props<{ error: any }>(),
 );
+
+export const loadCategory = createAction('[Inventory] Load category');
+export const loadCategorySuccess = createAction(
+  '[Inventory] Load category Success',
+  props<{ category: string[] }>(),
+);
+export const loadCategoryFailure = createAction(
+  '[Inventory] Load category Failure',
+  props<{ error: any }>(),
+);

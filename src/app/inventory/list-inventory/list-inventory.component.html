@@ -23,7 +23,7 @@
           <mat-label>Category</mat-label>
           <mat-select formControlName="category">
             <mat-option value="">All Categories</mat-option>
-            <mat-option *ngFor="let category of categories" [value]="category">
+            <mat-option *ngFor="let category of category$ | async" [value]="category">
               {{ category }}
             </mat-option>
           </mat-select>
@@ -54,13 +54,13 @@
   </mat-card>
 
   <!-- Loading Spinner -->
-  <div class="loading-container" *ngIf="inveltoryLoading$ | async">
+  <div class="loading-container" *ngIf="inventoryLoading$ | async">
     <mat-spinner></mat-spinner>
     <p>Loading inventory...</p>
   </div>
 
   <!-- Inventory List Table -->
-  <div class="inventory-table-container" *ngIf="!(inveltoryLoading$ | async)">
+  <div class="inventory-table-container" *ngIf="!(inventoryLoading$ | async)">
     <div class="empty-state" *ngIf="(inventory$ | async)?.length === 0">
       <mat-icon>inventory_2</mat-icon>
       <h2>No Inventory Items Found</h2>
