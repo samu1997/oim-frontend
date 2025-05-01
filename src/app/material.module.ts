@@ -27,6 +27,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatStepperModule } from '@angular/material/stepper';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+
+import { provideNativeDateAdapter } from '@angular/material/core';
 
 @NgModule({
   exports: [
@@ -56,6 +59,8 @@ import { MatStepperModule } from '@angular/material/stepper';
     MatBadgeModule,
     MatExpansionModule,
     MatStepperModule,
+    MatDatepickerModule,
   ],
+  providers: [provideNativeDateAdapter()],
 })
 export class MaterialModule {}

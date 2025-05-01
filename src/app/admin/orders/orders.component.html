@@ -1,0 +1,247 @@
+<div class="admin-orders-container">
+  <div class="admin-orders-header">
+    <h1>Manage Orders</h1>
+  </div>
+
+  <!-- Filter Section -->
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <form [formGroup]="filterForm" class="filter-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="">All Status</mat-option>
+            <mat-option value="pending">Pending</mat-option>
+            <mat-option value="approved">Approved</mat-option>
+            <mat-option value="rejected">Rejected</mat-option>
+            <mat-option value="delivered">Delivered</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Employee</mat-label>
+          <mat-select formControlName="userId">
+            <mat-option value="">All Employees</mat-option>
+            <mat-option *ngFor="let user of users" [value]="user._id">
+              {{ user.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Start Date</mat-label>
+          <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
+          <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <mat-datepicker #startPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>End Date</mat-label>
+          <input matInput [matDatepicker]="endPicker" formControlName="endDate" />
+          <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+          <mat-datepicker #endPicker></mat-datepicker>
+        </mat-form-field>
+
+        <button mat-stroked-button color="primary" (click)="clearFilters()" class="clear-btn">
+          <mat-icon>clear</mat-icon>
+          Clear
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading Spinner -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+    <p>Loading orders...</p>
+  </div>
+
+  <!-- Admin Order Management -->
+  <div class="admin-orders-content" *ngIf="!isLoading">
+    <!-- Order Selected View -->
+    <div class="order-detail-view" *ngIf="selectedOrder">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Update Order Status</mat-card-title>
+          <mat-card-subtitle>Order #{{ selectedOrder._id.substring(0, 8) }}</mat-card-subtitle>
+          <button mat-icon-button class="close-btn" (click)="cancelUpdate()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-card-header>
+        <mat-divider></mat-divider>
+        <mat-card-content>
+          <div class="order-details">
+            <div class="detail-item">
+              <span class="label">Employee:</span>
+              <span class="value">{{ getUserName(selectedOrder.userId) }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Date:</span>
+              <span class="value"
+                >{{ formatDate(selectedOrder.createdAt) }}
+                {{ formatTime(selectedOrder.createdAt) }}</span
+              >
+            </div>
+            <div class="detail-item">
+              <span class="label">Total Items:</span>
+              <span class="value">{{ selectedOrder.totalItems }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Current Status:</span>
+              <span class="value status-badge" [ngClass]="getStatusClass(selectedOrder.status)">
+                {{ selectedOrder.status | titlecase }}
+              </span>
+            </div>
+          </div>
+
+          <h3 class="section-title">Order Items</h3>
+          <div class="order-items-list">
+            <div class="order-item" *ngFor="let item of selectedOrder.items">
+              <div class="item-info">
+                <h4>{{ item.name }}</h4>
+              </div>
+              <div class="item-quantity">{{ item.quantity }} {{ item.unit }}</div>
+            </div>
+          </div>
+
+          <form [formGroup]="updateForm" class="update-form">
+            <h3 class="section-title">Update Status</h3>
+            <mat-form-field appearance="outline" class="status-field">
+              <mat-label>Status</mat-label>
+              <mat-select formControlName="status">
+                <mat-option value="pending">Pending</mat-option>
+                <mat-option value="approved">Approved</mat-option>
+                <mat-option value="rejected">Rejected</mat-option>
+                <mat-option value="delivered">Delivered</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="comments-field">
+              <mat-label>Comments</mat-label>
+              <textarea
+                matInput
+                formControlName="comments"
+                rows="4"
+                placeholder="Add comments about this order status update"
+              ></textarea>
+            </mat-form-field>
+          </form>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-button (click)="cancelUpdate()">Cancel</button>
+          <button
+            mat-raised-button
+            color="primary"
+            [disabled]="updateForm.invalid || isUpdating"
+            (click)="updateOrderStatus()"
+          >
+            <mat-spinner diameter="20" *ngIf="isUpdating"></mat-spinner>
+            <span *ngIf="!isUpdating">Update Status</span>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- Orders Table View -->
+    <div class="orders-table-view" *ngIf="!selectedOrder">
+      <div class="empty-state" *ngIf="dataSource.data.length === 0">
+        <mat-icon>receipt_long</mat-icon>
+        <h2>No Orders Found</h2>
+        <p>No orders match your current filter criteria.</p>
+      </div>
+
+      <mat-card *ngIf="dataSource.data.length > 0">
+        <mat-card-content>
+          <div class="responsive-table-wrapper">
+            <table mat-table [dataSource]="dataSource" matSort class="orders-table">
+              <!-- Order ID Column -->
+              <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Order ID</th>
+                <td mat-cell *matCellDef="let order">#{{ order._id.substring(0, 8) }}</td>
+              </ng-container>
+
+              <!-- Date Column -->
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+                <td mat-cell *matCellDef="let order">
+                  <div class="date-column">
+                    <span>{{ formatDate(order.createdAt) }}</span>
+                    <small>{{ formatTime(order.createdAt) }}</small>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- User Column -->
+              <ng-container matColumnDef="user">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Employee</th>
+                <td mat-cell *matCellDef="let order">
+                  {{ getUserName(order.userId) }}
+                </td>
+              </ng-container>
+
+              <!-- Items Column -->
+              <ng-container matColumnDef="items">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Items</th>
+                <td mat-cell *matCellDef="let order">
+                  <div class="items-column">
+                    <span>{{ order.totalItems }} items</span>
+                    <button mat-icon-button color="primary" [matMenuTriggerFor]="itemsMenu">
+                      <mat-icon>info</mat-icon>
+                    </button>
+                    <mat-menu #itemsMenu="matMenu" class="items-menu">
+                      <div class="items-menu-content">
+                        <h3>Order Items</h3>
+                        <mat-divider></mat-divider>
+                        <div class="order-items-list">
+                          <div class="order-item" *ngFor="let item of order.items">
+                            <span>{{ item.name }}</span>
+                            <span>{{ item.quantity }} {{ item.unit }}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </mat-menu>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Status Column -->
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+                <td mat-cell *matCellDef="let order">
+                  <div class="status-badge" [ngClass]="getStatusClass(order.status)">
+                    {{ order.status | titlecase }}
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Actions Column -->
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let order">
+                  <button
+                    mat-icon-button
+                    color="primary"
+                    (click)="selectOrder(order)"
+                    matTooltip="Update Status"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+          </div>
+
+          <mat-paginator
+            [pageSizeOptions]="[10, 20, 50]"
+            showFirstLastButtons
+            aria-label="Select page of orders"
+          >
+          </mat-paginator>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>
