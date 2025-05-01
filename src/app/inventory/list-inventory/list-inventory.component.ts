@@ -1,17 +1,17 @@
 import { Component, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Observable } from 'rxjs';
+import { Store } from '@ngrx/store';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { FormBuilder, FormGroup } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
 
-import { InventoryFilter, InventoryItem } from '../../core/models/inventory.model';
-import { InventoryService } from '../../core/services/inventory/inventory.service';
 import { OrderService } from '../../core/services/order/order-service.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthService } from '../../core/services/auth/auth.service';
+
 import { CartItem } from '../../core/models/order.model';
+import { InventoryFilter, InventoryItem } from '../../core/models/inventory.model';
 
 import { loadCategory, loadInventory } from '../../core/redux/actions/inventory.actions';
 import {
@@ -45,12 +45,13 @@ export class ListInventoryComponent {
   inventory$: Observable<any[]>;
   category$: Observable<any[]>;
   inventoryLoading$: Observable<boolean>;
+  isAdmin: boolean = false;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
   constructor(
-    private inventoryService: InventoryService,
+    private authService: AuthService,
     private orderService: OrderService,
     private formBuilder: FormBuilder,
     private router: Router,
@@ -71,6 +72,9 @@ export class ListInventoryComponent {
   ngOnInit(): void {
     this.store.dispatch(loadCategory());
     this.store.dispatch(loadInventory({ filter: {} }));
+
+    // Check if user is admin
+    this.isAdmin = this.authService.isAdmin();
 
     // Subscribe to filter form changes
     this.filterForm.valueChanges.subscribe(filters => {
@@ -128,5 +132,9 @@ export class ListInventoryComponent {
       default:
         return '';
     }
+  }
+
+  addNewItem(): void {
+    this.router.navigate(['/inventory/add']);
   }
 }

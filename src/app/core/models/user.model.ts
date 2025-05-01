@@ -2,7 +2,7 @@ export interface User {
   _id: string;
   name: string;
   email: string;
-  role: 'admin' | 'employee';
+  role: 'admin' | 'employee' | 'superAdmin';
   department?: string;
   profileImage?: string;
   createdAt: Date;

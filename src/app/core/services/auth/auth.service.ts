@@ -103,7 +103,7 @@ export class AuthService {
 
   // Helper method to check if user is admin
   isAdmin(): boolean {
-    return this.currentUser?.role === 'admin';
+    return this.currentUser?.role === 'admin' || this.currentUser?.role === 'superAdmin';
   }
 
   private setSession(authResult: { token: string; user: User }): void {

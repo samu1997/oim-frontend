@@ -25,11 +25,12 @@
 
 .loading-container p {
    margin-top: 16px;
-   color: rgba(0, 0, 0, 0.6);
+   color: rgba(255, 255, 255, 0.8);
 }
 
 .profile-card {
    margin-bottom: 24px;
+   color: #fafafa;
 }
 
 .profile-layout {
@@ -100,6 +101,10 @@
    justify-content: flex-end;
    gap: 16px;
    margin-top: 24px;
+}
+
+.account-info-card {
+   color: #fafafa;
 }
 
 .account-info-card mat-card-content {
