@@ -75,7 +75,7 @@
     flex-direction: column;
 }
 .orders-table .date-column small {
-    color: rgba(0, 0, 0, 0.6);
+    color: rgba(255, 255, 255, 0.6);
     font-size: 0.75rem;
 }
 .orders-table .items-column {
@@ -107,9 +107,10 @@
     color: #1565c0;
 }
 .items-menu-content {
-    padding: 16px;
+    padding: 15px;
     min-width: 250px;
-    max-width: 300px;
+    max-width: 400px;
+    color: #fafafa;
 }
 .items-menu-content h3 {
     margin: 0 0 8px;
