@@ -11,108 +11,118 @@
 
   <div class="cart-content">
     <!-- Empty Cart -->
-    <div class="empty-cart" *ngIf="(cartItemsCount$ | async) === 0">
-      <div class="empty-cart-content">
-        <img
-          src="https://images.unsplash.com/photo-1483181957632-8bda974cbc91"
-          alt="Empty Cart"
-          class="empty-cart-image"
-        />
-        <h2>Your cart is empty</h2>
-        <p>Looks like you haven't added any items to your cart yet.</p>
-        <button mat-raised-button color="primary" (click)="continueShopping()">
-          Browse Inventory
-        </button>
+    @if ((cartItemsCount$ | async) === 0) {
+      <div class="empty-cart">
+        <div class="empty-cart-content">
+          <img
+            src="https://images.unsplash.com/photo-1483181957632-8bda974cbc91"
+            alt="Empty Cart"
+            class="empty-cart-image"
+            />
+          <h2>Your cart is empty</h2>
+          <p>Looks like you haven't added any items to your cart yet.</p>
+          <button mat-raised-button color="primary" (click)="continueShopping()">
+            Browse Inventory
+          </button>
+        </div>
       </div>
-    </div>
+    }
 
     <!-- Cart with Items -->
-    <div class="cart-with-items" *ngIf="(cartItemsCount$ | async) ?? 0 > 0">
-      <div class="cart-items-container">
-        <mat-card>
-          <mat-card-header>
-            <mat-card-title>Cart Items ({{ cartItemsCount$ | async }})</mat-card-title>
-          </mat-card-header>
-          <mat-card-content>
-            <mat-list>
-              <mat-list-item *ngFor="let item of cartItems$ | async" class="cart-item">
-                <div class="cart-item-content">
-                  <div class="cart-item-image" *ngIf="item.image">
-                    <img title="cart_item" [src]="item.image" [alt]="item.name" />
-                  </div>
-                  <div class="cart-item-info">
-                    <h3>{{ item.name }}</h3>
-                    <p>{{ item.description }}</p>
-                  </div>
-                  <div class="cart-item-quantity">
-                    <button mat-icon-button color="primary" (click)="decrementQuantity(item)">
-                      <mat-icon>remove</mat-icon>
-                    </button>
-                    <span class="quantity">{{ item.quantity }}</span>
-                    <button mat-icon-button color="primary" (click)="incrementQuantity(item)">
-                      <mat-icon>add</mat-icon>
-                    </button>
-                  </div>
-                  <div class="cart-item-actions">
-                    <button mat-icon-button color="warn" (click)="removeItem(item._id)">
-                      <mat-icon>delete</mat-icon>
-                    </button>
-                  </div>
-                </div>
-                <mat-divider></mat-divider>
-              </mat-list-item>
-            </mat-list>
-          </mat-card-content>
-          <mat-card-actions>
-            <button mat-stroked-button color="warn" (click)="clearCart()">
-              <mat-icon>remove_shopping_cart</mat-icon>
-              Clear Cart
-            </button>
-          </mat-card-actions>
-        </mat-card>
+    @if ((cartItemsCount$ | async) ?? 0 > 0) {
+      <div class="cart-with-items">
+        <div class="cart-items-container">
+          <mat-card>
+            <mat-card-header>
+              <mat-card-title>Cart Items ({{ cartItemsCount$ | async }})</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <mat-list>
+                @for (item of cartItems$ | async; track item) {
+                  <mat-list-item class="cart-item">
+                    <div class="cart-item-content">
+                      @if (item.image) {
+                        <div class="cart-item-image">
+                          <img title="cart_item" [src]="item.image" [alt]="item.name" />
+                        </div>
+                      }
+                      <div class="cart-item-info">
+                        <h3>{{ item.name }}</h3>
+                        <p>{{ item.description }}</p>
+                      </div>
+                      <div class="cart-item-quantity">
+                        <button mat-icon-button color="primary" (click)="decrementQuantity(item)">
+                          <mat-icon>remove</mat-icon>
+                        </button>
+                        <span class="quantity">{{ item.quantity }}</span>
+                        <button mat-icon-button color="primary" (click)="incrementQuantity(item)">
+                          <mat-icon>add</mat-icon>
+                        </button>
+                      </div>
+                      <div class="cart-item-actions">
+                        <button mat-icon-button color="warn" (click)="removeItem(item._id)">
+                          <mat-icon>delete</mat-icon>
+                        </button>
+                      </div>
+                    </div>
+                    <mat-divider></mat-divider>
+                  </mat-list-item>
+                }
+              </mat-list>
+            </mat-card-content>
+            <mat-card-actions>
+              <button mat-stroked-button color="warn" (click)="clearCart()">
+                <mat-icon>remove_shopping_cart</mat-icon>
+                Clear Cart
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+        <div class="checkout-container">
+          <mat-card>
+            <mat-card-header>
+              <mat-card-title>Order Summary</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="summary-item">
+                <span>Total Items:</span>
+                <span>{{ cartItemsCount$ | async }}</span>
+              </div>
+              <div class="summary-item">
+                <span>Unique Items:</span>
+                <span>{{ cartTotal$ | async }}</span>
+              </div>
+              <form [formGroup]="checkoutForm" class="checkout-form">
+                <mat-form-field appearance="outline" class="comments-field">
+                  <mat-label>Comments or Special Instructions</mat-label>
+                  <textarea
+                    matInput
+                    formControlName="comments"
+                    rows="4"
+                    placeholder="Add any special instructions for this order"
+                  ></textarea>
+                </mat-form-field>
+              </form>
+            </mat-card-content>
+            <mat-card-actions>
+              <button
+                mat-raised-button
+                color="primary"
+                [disabled]="isSubmitting"
+                (click)="onSubmitOrder()"
+                class="checkout-btn"
+                >
+                @if (isSubmitting) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                }
+                @if (!isSubmitting) {
+                  <span>Submit Order</span>
+                }
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
       </div>
-
-      <div class="checkout-container">
-        <mat-card>
-          <mat-card-header>
-            <mat-card-title>Order Summary</mat-card-title>
-          </mat-card-header>
-          <mat-card-content>
-            <div class="summary-item">
-              <span>Total Items:</span>
-              <span>{{ cartItemsCount$ | async }}</span>
-            </div>
-            <div class="summary-item">
-              <span>Unique Items:</span>
-              <span>{{ cartTotal$ | async }}</span>
-            </div>
-
-            <form [formGroup]="checkoutForm" class="checkout-form">
-              <mat-form-field appearance="outline" class="comments-field">
-                <mat-label>Comments or Special Instructions</mat-label>
-                <textarea
-                  matInput
-                  formControlName="comments"
-                  rows="4"
-                  placeholder="Add any special instructions for this order"
-                ></textarea>
-              </mat-form-field>
-            </form>
-          </mat-card-content>
-          <mat-card-actions>
-            <button
-              mat-raised-button
-              color="primary"
-              [disabled]="isSubmitting"
-              (click)="onSubmitOrder()"
-              class="checkout-btn"
-            >
-              <mat-spinner diameter="20" *ngIf="isSubmitting"></mat-spinner>
-              <span *ngIf="!isSubmitting">Submit Order</span>
-            </button>
-          </mat-card-actions>
-        </mat-card>
-      </div>
-    </div>
+    }
   </div>
 </div>

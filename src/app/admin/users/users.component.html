@@ -10,202 +10,212 @@
   </div>
 
   <!-- Loading Spinner -->
-  <div class="loading-container" *ngIf="isLoading">
-    <mat-spinner></mat-spinner>
-    <p>Loading users...</p>
-  </div>
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-spinner></mat-spinner>
+      <p>Loading users...</p>
+    </div>
+  }
 
   <!-- Role Management Content -->
-  <div class="role-management-content" *ngIf="!isLoading">
-    <!-- User Detail View -->
-    <div class="user-detail-view" *ngIf="selectedUser">
-      <mat-card class="user-profile-card">
-        <mat-card-header>
-          <div
-            mat-card-avatar
-            class="user-avatar"
-            [style.background-image]="'url(' + selectedUser.profileImage + ')'"
-          ></div>
-          <mat-card-title>{{ selectedUser.name }}</mat-card-title>
-          <mat-card-subtitle>{{ selectedUser.email }}</mat-card-subtitle>
-          <button mat-icon-button class="close-btn" (click)="cancelUpdate()">
-            <mat-icon>close</mat-icon>
-          </button>
-        </mat-card-header>
-        <mat-divider></mat-divider>
-        <mat-card-content>
-          <div class="user-details">
-            <div class="detail-item">
-              <span class="label">Department:</span>
-              <span class="value">{{ selectedUser.department || 'Not specified' }}</span>
-            </div>
-            <div class="detail-item">
-              <span class="label">Current Role:</span>
-              <span class="value role-badge" [ngClass]="getRoleClass(selectedUser.role)">
-                {{ selectedUser.role | titlecase }}
-              </span>
-            </div>
-            <div class="detail-item">
-              <span class="label">Member Since:</span>
-              <span class="value">{{ formatDate(selectedUser.createdAt) }}</span>
-            </div>
-          </div>
-
-          <form [formGroup]="updateRoleForm" class="update-form">
-            <h3 class="section-title">Update Role</h3>
-            <mat-form-field appearance="outline" class="role-field">
-              <mat-label>Role</mat-label>
-              <mat-select formControlName="role">
-                <mat-option value="admin">Admin</mat-option>
-                <mat-option value="employee">Employee</mat-option>
-              </mat-select>
-            </mat-form-field>
-          </form>
-        </mat-card-content>
-        <mat-card-actions>
-          <button mat-button (click)="cancelUpdate()">Cancel</button>
-          <button
-            mat-raised-button
-            color="primary"
-            [disabled]="updateRoleForm.invalid || isUpdating"
-            (click)="updateRole()"
-          >
-            <mat-spinner diameter="20" *ngIf="isUpdating"></mat-spinner>
-            <span *ngIf="!isUpdating">Update Role</span>
-          </button>
-        </mat-card-actions>
-      </mat-card>
-
-      <mat-card class="user-orders-card">
-        <mat-card-header>
-          <mat-card-title>User's Orders</mat-card-title>
-        </mat-card-header>
-        <mat-divider></mat-divider>
-        <mat-card-content>
-          <!-- Loading Spinner -->
-          <div class="loading-container" *ngIf="userOrdersLoading">
-            <mat-spinner diameter="40"></mat-spinner>
-            <p>Loading orders...</p>
-          </div>
-
-          <div class="empty-state" *ngIf="!userOrdersLoading && userOrders.length === 0">
-            <mat-icon>receipt_long</mat-icon>
-            <p>No orders found for this user</p>
-          </div>
-
-          <div class="user-orders-list" *ngIf="!userOrdersLoading && userOrders.length > 0">
-            <div class="order-item" *ngFor="let order of userOrders">
-              <div class="order-info">
-                <h4>Order #{{ order._id.substring(0, 8) }}</h4>
-                <p>{{ formatDate(order.createdAt) }}</p>
-              </div>
-              <div class="order-details">
-                <span>{{ order.totalItems }} items</span>
-                <div class="status-badge" [ngClass]="getStatusClass(order.status)">
-                  {{ order.status | titlecase }}
+  @if (!isLoading) {
+    <div class="role-management-content">
+      <!-- User Detail View -->
+      @if (selectedUser) {
+        <div class="user-detail-view">
+          <mat-card class="user-profile-card">
+            <mat-card-header>
+              <div
+                mat-card-avatar
+                class="user-avatar"
+                [style.background-image]="'url(' + selectedUser.profileImage + ')'"
+              ></div>
+              <mat-card-title>{{ selectedUser.name }}</mat-card-title>
+              <mat-card-subtitle>{{ selectedUser.email }}</mat-card-subtitle>
+              <button mat-icon-button class="close-btn" (click)="cancelUpdate()">
+                <mat-icon>close</mat-icon>
+              </button>
+            </mat-card-header>
+            <mat-divider></mat-divider>
+            <mat-card-content>
+              <div class="user-details">
+                <div class="detail-item">
+                  <span class="label">Department:</span>
+                  <span class="value">{{ selectedUser.department || 'Not specified' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Current Role:</span>
+                  <span class="value role-badge" [ngClass]="getRoleClass(selectedUser.role)">
+                    {{ selectedUser.role | titlecase }}
+                  </span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Member Since:</span>
+                  <span class="value">{{ formatDate(selectedUser.createdAt) }}</span>
                 </div>
               </div>
-            </div>
-          </div>
-        </mat-card-content>
-      </mat-card>
+              <form [formGroup]="updateRoleForm" class="update-form">
+                <h3 class="section-title">Update Role</h3>
+                <mat-form-field appearance="outline" class="role-field">
+                  <mat-label>Role</mat-label>
+                  <mat-select formControlName="role">
+                    <mat-option value="admin">Admin</mat-option>
+                    <mat-option value="employee">Employee</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </form>
+            </mat-card-content>
+            <mat-card-actions>
+              <button mat-button (click)="cancelUpdate()">Cancel</button>
+              <button
+                mat-raised-button
+                color="primary"
+                [disabled]="updateRoleForm.invalid || isUpdating"
+                (click)="updateRole()"
+                >
+                @if (isUpdating) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                }
+                @if (!isUpdating) {
+                  <span>Update Role</span>
+                }
+              </button>
+            </mat-card-actions>
+          </mat-card>
+          <mat-card class="user-orders-card">
+            <mat-card-header>
+              <mat-card-title>User's Orders</mat-card-title>
+            </mat-card-header>
+            <mat-divider></mat-divider>
+            <mat-card-content>
+              <!-- Loading Spinner -->
+              @if (userOrdersLoading) {
+                <div class="loading-container">
+                  <mat-spinner diameter="40"></mat-spinner>
+                  <p>Loading orders...</p>
+                </div>
+              }
+              @if (!userOrdersLoading && userOrders.length === 0) {
+                <div class="empty-state">
+                  <mat-icon>receipt_long</mat-icon>
+                  <p>No orders found for this user</p>
+                </div>
+              }
+              @if (!userOrdersLoading && userOrders.length > 0) {
+                <div class="user-orders-list">
+                  @for (order of userOrders; track order) {
+                    <div class="order-item">
+                      <div class="order-info">
+                        <h4>Order #{{ order._id.substring(0, 8) }}</h4>
+                        <p>{{ formatDate(order.createdAt) }}</p>
+                      </div>
+                      <div class="order-details">
+                        <span>{{ order.totalItems }} items</span>
+                        <div class="status-badge" [ngClass]="getStatusClass(order.status)">
+                          {{ order.status | titlecase }}
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </mat-card-content>
+          </mat-card>
+        </div>
+      }
+      <!-- Users Table View -->
+      @if (!selectedUser) {
+        <div class="users-table-view">
+          <mat-card>
+            <mat-card-content>
+              <!-- Search filter -->
+              <div class="search-container">
+                <mat-form-field appearance="outline" class="search-field">
+                  <mat-label>Search Users</mat-label>
+                  <input
+                    matInput
+                    (keyup)="applyFilter($event)"
+                    placeholder="Search by name, email, or department"
+                    />
+                  <mat-icon matSuffix>search</mat-icon>
+                </mat-form-field>
+              </div>
+              @if (dataSource.data.length === 0) {
+                <div class="empty-state">
+                  <mat-icon>people</mat-icon>
+                  <h2>No Users Found</h2>
+                  <p>No users in the system match your search criteria.</p>
+                </div>
+              }
+              @if (dataSource.data.length > 0) {
+                <div class="responsive-table-wrapper">
+                  <table mat-table [dataSource]="dataSource" matSort class="users-table">
+                    <!-- Name Column -->
+                    <ng-container matColumnDef="name">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                      <td mat-cell *matCellDef="let user">
+                        <div class="user-name-cell">
+                          <div
+                            class="user-avatar small"
+                            [style.background-image]="'url(' + user.profileImage + ')'"
+                          ></div>
+                          <span>{{ user.name }}</span>
+                        </div>
+                      </td>
+                    </ng-container>
+                    <!-- Email Column -->
+                    <ng-container matColumnDef="email">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+                      <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+                    </ng-container>
+                    <!-- Role Column -->
+                    <ng-container matColumnDef="role">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header>Role</th>
+                      <td mat-cell *matCellDef="let user">
+                        <div class="role-badge" [ngClass]="getRoleClass(user.role)">
+                          {{ user.role | titlecase }}
+                        </div>
+                      </td>
+                    </ng-container>
+                    <!-- Department Column -->
+                    <ng-container matColumnDef="department">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header>Department</th>
+                      <td mat-cell *matCellDef="let user">{{ user.department || 'Not specified' }}</td>
+                    </ng-container>
+                    <!-- Created At Column -->
+                    <ng-container matColumnDef="createdAt">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header>Member Since</th>
+                      <td mat-cell *matCellDef="let user">{{ formatDate(user.createdAt) }}</td>
+                    </ng-container>
+                    <!-- Actions Column -->
+                    <ng-container matColumnDef="actions">
+                      <th mat-header-cell *matHeaderCellDef>Actions</th>
+                      <td mat-cell *matCellDef="let user">
+                        <button
+                          mat-icon-button
+                          color="primary"
+                          (click)="selectUser(user)"
+                          matTooltip="Manage User"
+                          >
+                          <mat-icon>manage_accounts</mat-icon>
+                        </button>
+                      </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+                  </table>
+                </div>
+              }
+              <mat-paginator
+                [pageSizeOptions]="[10, 20, 50]"
+                showFirstLastButtons
+                aria-label="Select page of users"
+                >
+              </mat-paginator>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      }
     </div>
-
-    <!-- Users Table View -->
-    <div class="users-table-view" *ngIf="!selectedUser">
-      <mat-card>
-        <mat-card-content>
-          <!-- Search filter -->
-          <div class="search-container">
-            <mat-form-field appearance="outline" class="search-field">
-              <mat-label>Search Users</mat-label>
-              <input
-                matInput
-                (keyup)="applyFilter($event)"
-                placeholder="Search by name, email, or department"
-              />
-              <mat-icon matSuffix>search</mat-icon>
-            </mat-form-field>
-          </div>
-
-          <div class="empty-state" *ngIf="dataSource.data.length === 0">
-            <mat-icon>people</mat-icon>
-            <h2>No Users Found</h2>
-            <p>No users in the system match your search criteria.</p>
-          </div>
-
-          <div class="responsive-table-wrapper" *ngIf="dataSource.data.length > 0">
-            <table mat-table [dataSource]="dataSource" matSort class="users-table">
-              <!-- Name Column -->
-              <ng-container matColumnDef="name">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
-                <td mat-cell *matCellDef="let user">
-                  <div class="user-name-cell">
-                    <div
-                      class="user-avatar small"
-                      [style.background-image]="'url(' + user.profileImage + ')'"
-                    ></div>
-                    <span>{{ user.name }}</span>
-                  </div>
-                </td>
-              </ng-container>
-
-              <!-- Email Column -->
-              <ng-container matColumnDef="email">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
-                <td mat-cell *matCellDef="let user">{{ user.email }}</td>
-              </ng-container>
-
-              <!-- Role Column -->
-              <ng-container matColumnDef="role">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>Role</th>
-                <td mat-cell *matCellDef="let user">
-                  <div class="role-badge" [ngClass]="getRoleClass(user.role)">
-                    {{ user.role | titlecase }}
-                  </div>
-                </td>
-              </ng-container>
-
-              <!-- Department Column -->
-              <ng-container matColumnDef="department">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>Department</th>
-                <td mat-cell *matCellDef="let user">{{ user.department || 'Not specified' }}</td>
-              </ng-container>
-
-              <!-- Created At Column -->
-              <ng-container matColumnDef="createdAt">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>Member Since</th>
-                <td mat-cell *matCellDef="let user">{{ formatDate(user.createdAt) }}</td>
-              </ng-container>
-
-              <!-- Actions Column -->
-              <ng-container matColumnDef="actions">
-                <th mat-header-cell *matHeaderCellDef>Actions</th>
-                <td mat-cell *matCellDef="let user">
-                  <button
-                    mat-icon-button
-                    color="primary"
-                    (click)="selectUser(user)"
-                    matTooltip="Manage User"
-                  >
-                    <mat-icon>manage_accounts</mat-icon>
-                  </button>
-                </td>
-              </ng-container>
-
-              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-            </table>
-          </div>
-
-          <mat-paginator
-            [pageSizeOptions]="[10, 20, 50]"
-            showFirstLastButtons
-            aria-label="Select page of users"
-          >
-          </mat-paginator>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  </div>
+  }
 </div>

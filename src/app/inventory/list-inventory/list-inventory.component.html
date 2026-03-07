@@ -2,16 +2,17 @@
   <div class="inventory-header">
     <h1>Inventory Items</h1>
     <div class="inventory-actions">
-      <button
-        mat-raised-button
-        color="accent"
-        *ngIf="isAdmin"
-        (click)="addNewItem()"
-        class="add-btn"
-      >
-        <mat-icon>add</mat-icon>
-        Add New Item
-      </button>
+      @if (isAdmin) {
+        <button
+          mat-raised-button
+          color="accent"
+          (click)="addNewItem()"
+          class="add-btn"
+          >
+          <mat-icon>add</mat-icon>
+          Add New Item
+        </button>
+      }
       <a mat-raised-button color="primary" (click)="navigateToPage('/dashboard/cart')">
         <mat-icon>shopping_cart</mat-icon>
         View Cart
@@ -33,9 +34,11 @@
           <mat-label>Category</mat-label>
           <mat-select formControlName="category">
             <mat-option value="">All Categories</mat-option>
-            <mat-option *ngFor="let category of category$ | async" [value]="category">
-              {{ category }}
-            </mat-option>
+            @for (category of category$ | async; track category) {
+              <mat-option [value]="category">
+                {{ category }}
+              </mat-option>
+            }
           </mat-select>
         </mat-form-field>
 
@@ -55,7 +58,7 @@
           color="primary"
           (click)="clearFilters()"
           class="clear-btn"
-        >
+          >
           <mat-icon>clear</mat-icon>
           Clear
         </button>
@@ -64,68 +67,76 @@
   </mat-card>
 
   <!-- Loading Spinner -->
-  <div class="loading-container" *ngIf="inventoryLoading$ | async">
-    <mat-spinner></mat-spinner>
-    <p>Loading inventory...</p>
-  </div>
+  @if (inventoryLoading$ | async) {
+    <div class="loading-container">
+      <mat-spinner></mat-spinner>
+      <p>Loading inventory...</p>
+    </div>
+  }
 
   <!-- Inventory List Table -->
-  <div class="inventory-table-container" *ngIf="!(inventoryLoading$ | async)">
-    <div class="empty-state" *ngIf="(inventory$ | async)?.length === 0">
-      <mat-icon>inventory_2</mat-icon>
-      <h2>No Inventory Items Found</h2>
-      <p>Try adjusting your filters or come back later when new items are added.</p>
-    </div>
-
-    <div class="inventory-grid" *ngIf="((inventory$ | async) ?? []).length > 0">
-      <mat-card class="inventory-item-card" *ngFor="let item of inventory$ | async">
-        <div class="inventory-image-container">
-          <img [src]="item.image" alt="{{ item.name }}" class="inventory-image" />
-          <div class="status-badge" [ngClass]="getStatusClass(item.status)">
-            {{
-              item.status === 'out_of_stock'
-                ? 'Out of Stock'
-                : item.status === 'low'
+  @if (!(inventoryLoading$ | async)) {
+    <div class="inventory-table-container">
+      @if ((inventory$ | async)?.length === 0) {
+        <div class="empty-state">
+          <mat-icon>inventory_2</mat-icon>
+          <h2>No Inventory Items Found</h2>
+          <p>Try adjusting your filters or come back later when new items are added.</p>
+        </div>
+      }
+      @if (((inventory$ | async) ?? []).length > 0) {
+        <div class="inventory-grid">
+          @for (item of inventory$ | async; track item) {
+            <mat-card class="inventory-item-card">
+              <div class="inventory-image-container">
+                <img [src]="item.image" alt="{{ item.name }}" class="inventory-image" />
+                <div class="status-badge" [ngClass]="getStatusClass(item.status)">
+                  {{
+                  item.status === 'out_of_stock'
+                  ? 'Out of Stock'
+                  : item.status === 'low'
                   ? 'Low Stock'
                   : 'Available'
-            }}
-          </div>
-        </div>
-        <mat-card-content>
-          <h3 class="item-name">{{ item.name }}</h3>
-          <p class="item-category">{{ item.category }}</p>
-          <p class="item-description">{{ item.description }}</p>
-          <div class="item-stock">
-            <mat-progress-bar
-              mode="determinate"
-              [value]="(item.availableQuantity / item.quantity) * 100"
+                  }}
+                </div>
+              </div>
+              <mat-card-content>
+                <h3 class="item-name">{{ item.name }}</h3>
+                <p class="item-category">{{ item.category }}</p>
+                <p class="item-description">{{ item.description }}</p>
+                <div class="item-stock">
+                  <mat-progress-bar
+                    mode="determinate"
+                    [value]="(item.availableQuantity / item.quantity) * 100"
               [color]="
                 item.status === 'available' ? 'primary' : item.status === 'low' ? 'accent' : 'warn'
               "
-            >
-            </mat-progress-bar>
-            <span>{{ item.availableQuantity }} / {{ item.quantity }} {{ item.unit }}</span>
-          </div>
-        </mat-card-content>
-        <mat-card-actions>
-          <button
-            mat-raised-button
-            color="primary"
-            [disabled]="item.status === 'out_of_stock' || item.availableQuantity === 0"
-            (click)="addToCart(item)"
-          >
-            <mat-icon>add_shopping_cart</mat-icon>
-            Add to Cart
-          </button>
-        </mat-card-actions>
-      </mat-card>
+                    >
+                  </mat-progress-bar>
+                  <span>{{ item.availableQuantity }} / {{ item.quantity }} {{ item.unit }}</span>
+                </div>
+              </mat-card-content>
+              <mat-card-actions>
+                <button
+                  mat-raised-button
+                  color="primary"
+                  [disabled]="item.status === 'out_of_stock' || item.availableQuantity === 0"
+                  (click)="addToCart(item)"
+                  >
+                  <mat-icon>add_shopping_cart</mat-icon>
+                  Add to Cart
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          }
+        </div>
+      }
+      <mat-paginator
+        [pageSizeOptions]="[12, 24, 36]"
+        showFirstLastButtons
+        aria-label="Select page of inventory items"
+        >
+      </mat-paginator>
     </div>
-
-    <mat-paginator
-      [pageSizeOptions]="[12, 24, 36]"
-      showFirstLastButtons
-      aria-label="Select page of inventory items"
-    >
-    </mat-paginator>
-  </div>
+  }
 </div>

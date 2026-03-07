@@ -1,66 +1,76 @@
-<ng-container *ngIf="buttonStyle === 'mat-raised-button'">
+@if (buttonStyle === 'mat-raised-button') {
   <button
     [ngClass]="CSSClass"
     mat-raised-button
     [color]="color"
     [disabled]="disabled"
     (click)="handleClick()"
-  >
-    <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
+    >
+    @if (icon) {
+      <mat-icon>{{ icon }}</mat-icon>
+    }
     <span>{{ label }}</span>
   </button>
-</ng-container>
+}
 
-<ng-container *ngIf="buttonStyle === 'mat-stroked-button'">
+@if (buttonStyle === 'mat-stroked-button') {
   <button
     [ngClass]="CSSClass"
     mat-stroked-button
     [color]="color"
     [disabled]="disabled"
     (click)="handleClick()"
-  >
-    <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
+    >
+    @if (icon) {
+      <mat-icon>{{ icon }}</mat-icon>
+    }
     <span>{{ label }}</span>
   </button>
-</ng-container>
+}
 
-<ng-container *ngIf="buttonStyle === 'mat-flat-button'">
+@if (buttonStyle === 'mat-flat-button') {
   <button
     [ngClass]="CSSClass"
     mat-flat-button
     [color]="color"
     [disabled]="disabled"
     (click)="handleClick()"
-  >
-    <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
+    >
+    @if (icon) {
+      <mat-icon>{{ icon }}</mat-icon>
+    }
     <span>{{ label }}</span>
   </button>
-</ng-container>
+}
 
-<ng-container *ngIf="buttonStyle === 'mat-button'">
+@if (buttonStyle === 'mat-button') {
   <button
     [ngClass]="CSSClass"
     mat-button
     [color]="color"
     [disabled]="disabled"
     (click)="handleClick()"
-  >
-    <mat-icon *ngIf="icon">{{ icon }}</mat-icon>
+    >
+    @if (icon) {
+      <mat-icon>{{ icon }}</mat-icon>
+    }
     <span>{{ label }}</span>
   </button>
-</ng-container>
+}
 
-<ng-container *ngIf="buttonStyle === 'mat-icon-button' && icon">
+@if (buttonStyle === 'mat-icon-button' && icon) {
   <button
     [ngClass]="CSSClass"
     mat-icon-button
     [color]="color"
     [disabled]="disabled"
     (click)="handleClick()"
-  >
-    <mat-icon>{{ icon }}</mat-icon>
-    <ng-content *ngIf="label"
-      ><span>{{ label }}</span></ng-content
     >
-  </button>
-</ng-container>
+    <mat-icon>{{ icon }}</mat-icon>
+    @if (label) {
+      <ng-content
+        ><span>{{ label }}</span></ng-content
+        >
+      }
+    </button>
+  }
