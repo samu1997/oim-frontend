@@ -11,7 +11,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   selector: 'app-cart',
   standalone: false,
   templateUrl: './cart.component.html',
-  styleUrl: './cart.component.css',
+  styleUrl: './cart.component.scss',
 })
 export class CartComponent implements OnInit {
   cartItems$: Observable<CartItem[]>;

@@ -13,7 +13,7 @@ import { User } from '../core/models/user.model';
   selector: 'app-dashboard',
   standalone: false,
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css',
+  styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent {
   recentOrders: Order[] = [];

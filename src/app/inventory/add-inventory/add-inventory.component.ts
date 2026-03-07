@@ -10,7 +10,7 @@ import { InventoryService } from '../../core/services/inventory/inventory.servic
   selector: 'app-add-inventory',
   standalone: false,
   templateUrl: './add-inventory.component.html',
-  styleUrl: './add-inventory.component.css',
+  styleUrl: './add-inventory.component.scss',
 })
 export class AddInventoryComponent implements OnInit {
   inventoryForm!: FormGroup;

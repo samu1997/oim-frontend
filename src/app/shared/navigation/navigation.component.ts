@@ -11,7 +11,7 @@ import { OrderService } from '../../core/services/order/order-service.service';
   selector: 'app-navigation',
   standalone: false,
   templateUrl: './navigation.component.html',
-  styleUrl: './navigation.component.css',
+  styleUrl: './navigation.component.scss',
 })
 export class NavigationComponent {
   currentUser$: Observable<User | null>;

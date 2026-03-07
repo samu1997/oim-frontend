@@ -15,7 +15,7 @@ import { OrderService } from '../../core/services/order/order-service.service';
   selector: 'app-users',
   standalone: false,
   templateUrl: './users.component.html',
-  styleUrl: './users.component.css',
+  styleUrl: './users.component.scss',
 })
 export class UsersComponent implements OnInit {
   users: User[] = [];

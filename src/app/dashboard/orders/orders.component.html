@@ -120,7 +120,7 @@
                             <div class="step-description">
                               {{ step.description }}
                             </div>
-                            @if (isStepComplete(step.value) && selectedOrder?.status === step.value) {
+                            @if (isStepComplete(step.value) && selectedOrder.status === step.value) {
                               <div
                                 class="step-date"
                                 >

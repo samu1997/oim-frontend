@@ -36,7 +36,7 @@
             ],
             "styles": [
               "node_modules/@angular/material/prebuilt-themes/cyan-orange.css",
-              "src/styles.css"
+              "src/styles.scss"
             ],
             "scripts": [],
             "server": "src/main.server.ts",
@@ -103,7 +103,7 @@
             ],
             "styles": [
               "node_modules/@angular/material/prebuilt-themes/cyan-orange.css",
-              "src/styles.css"
+              "src/styles.scss"
             ],
             "scripts": []
           }

@@ -11,7 +11,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   selector: 'app-user',
   standalone: false,
   templateUrl: './user.component.html',
-  styleUrl: './user.component.css',
+  styleUrl: './user.component.scss',
 })
 export class UserComponent implements OnInit {
   profileForm: FormGroup;

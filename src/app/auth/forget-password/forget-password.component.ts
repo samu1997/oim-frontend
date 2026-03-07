@@ -10,7 +10,7 @@ import { AuthService } from '../../core/services/auth/auth.service';
   selector: 'app-forget-password',
   standalone: false,
   templateUrl: './forget-password.component.html',
-  styleUrl: './forget-password.component.css',
+  styleUrl: './forget-password.component.scss',
 })
 export class ForgetPasswordComponent implements OnInit {
   passwordMismatchError: boolean = false;

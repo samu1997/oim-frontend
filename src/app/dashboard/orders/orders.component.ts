@@ -10,7 +10,7 @@ import { Order } from '../../core/models/order.model';
   selector: 'app-orders',
   standalone: false,
   templateUrl: './orders.component.html',
-  styleUrl: './orders.component.css',
+  styleUrl: './orders.component.scss',
 })
 export class OrdersComponent {
   orders: Order[] = [];

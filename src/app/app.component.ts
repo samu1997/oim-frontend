@@ -6,7 +6,7 @@ import { AuthService } from './core/services/auth/auth.service';
   selector: 'app-root',
   templateUrl: './app.component.html',
   standalone: false,
-  styleUrl: './app.component.css',
+  styleUrl: './app.component.scss',
 })
 export class AppComponent {
   showNavbar: boolean = true;

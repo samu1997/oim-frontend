@@ -16,7 +16,7 @@ import { User } from '../../core/models/user.model';
   selector: 'app-orders',
   standalone: false,
   templateUrl: './orders.component.html',
-  styleUrl: './orders.component.css',
+  styleUrl: './orders.component.scss',
 })
 export class OrdersComponent implements OnInit {
   orders: Order[] = [];

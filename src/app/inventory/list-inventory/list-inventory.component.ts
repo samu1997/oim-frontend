@@ -25,7 +25,7 @@ import { InventoryState } from '../../core/redux/reducers/inventory.reducer';
   selector: 'app-list-inventory',
   standalone: false,
   templateUrl: './list-inventory.component.html',
-  styleUrl: './list-inventory.component.css',
+  styleUrl: './list-inventory.component.scss',
 })
 export class ListInventoryComponent {
   inventoryItems: InventoryItem[] = [];
