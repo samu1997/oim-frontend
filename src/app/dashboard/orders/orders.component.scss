@@ -200,19 +200,6 @@
   font-weight: 500;
 }
 
-.status-timeline ::ng-deep .mat-vertical-stepper-header {
-  pointer-events: none !important;
-}
-
-.status-timeline ::ng-deep .mat-step-icon {
-  background-color: rgba(0, 0, 0, 0.3);
-}
-
-.status-timeline ::ng-deep .mat-step-icon.mat-step-icon-selected,
-.status-timeline ::ng-deep .mat-step-icon.mat-step-icon-state-done {
-  background-color: #00acc1;
-}
-
 .status-timeline .step-content {
   display: flex;
   flex-direction: column;

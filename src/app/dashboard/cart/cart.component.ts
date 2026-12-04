@@ -82,13 +82,13 @@ export class CartComponent implements OnInit {
 
     this.isSubmitting = true;
 
-    this.orderService.submitOrder(this.orderService.getCartItems()).subscribe(
-      response => {
+    this.orderService.submitOrder(this.orderService.getCartItems()).subscribe({
+      next: response => {
         this.isSubmitting = false;
         this.snackBar.open('Order submitted successfully', 'Close', { duration: 3000 });
         this.router.navigate(['/dashboard/orders']);
       },
-      error => {
+      error: error => {
         this.isSubmitting = false;
         console.error('Error submitting order:', error);
         this.snackBar.open(
@@ -97,7 +97,7 @@ export class CartComponent implements OnInit {
           { duration: 5000 },
         );
       },
-    );
+    });
   }
 
   continueShopping(): void {

@@ -64,39 +64,39 @@ export class DashboardComponent {
 
     // Get recent orders (for admin: all orders, for employee: only their orders)
     if (this.isAdmin) {
-      this.orderService.getAllOrders().subscribe(
-        orders => {
+      this.orderService.getAllOrders().subscribe({
+        next: orders => {
           this.processOrders(orders);
           this.isLoading = false;
         },
-        error => {
+        error: error => {
           console.error('Error fetching orders:', error);
           this.isLoading = false;
         },
-      );
+      });
     } else {
-      this.orderService.getUserOrders().subscribe(
-        orders => {
+      this.orderService.getUserOrders().subscribe({
+        next: orders => {
           this.processOrders(orders);
           this.isLoading = false;
         },
-        error => {
+        error: error => {
           console.error('Error fetching orders:', error);
           this.isLoading = false;
         },
-      );
+      });
     }
 
     // Get inventory items with low stock
-    this.inventoryService.getInventoryItems({ status: 'low' }).subscribe(
-      items => {
+    this.inventoryService.getInventoryItems({ status: 'low' }).subscribe({
+      next: items => {
         this.lowStockItems = items.slice(0, 5);
         this.totalInventoryCount = items.length;
       },
-      error => {
+      error: error => {
         console.error('Error fetching inventory:', error);
       },
-    );
+    });
   }
 
   processOrders(orders: Order[]): void {

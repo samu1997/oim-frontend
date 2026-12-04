@@ -70,8 +70,8 @@ export class OrdersComponent {
 
   loadOrders(): void {
     this.isLoading = true;
-    this.orderService.getUserOrders().subscribe(
-      orders => {
+    this.orderService.getUserOrders().subscribe({
+      next: orders => {
         this.orders = orders;
 
         // Automatically select the most recent order if none is selected
@@ -81,29 +81,29 @@ export class OrdersComponent {
 
         this.isLoading = false;
       },
-      error => {
+      error: error => {
         console.error('Error loading orders:', error);
         this.snackBar.open('Failed to load orders', 'Close', { duration: 3000 });
         this.isLoading = false;
       },
-    );
+    });
   }
 
   loadSingleOrder(orderId: string): void {
     this.isLoading = true;
-    this.orderService.getOrderById(orderId).subscribe(
-      order => {
+    this.orderService.getOrderById(orderId).subscribe({
+      next: order => {
         this.selectedOrder = order;
         this.orders = [order]; // Ensure the order list has at least this order
         this.isLoading = false;
       },
-      error => {
+      error: error => {
         console.error('Error loading order:', error);
         this.snackBar.open('Failed to load order details', 'Close', { duration: 3000 });
         this.isLoading = false;
         this.loadOrders(); // Fall back to loading all orders
       },
-    );
+    });
   }
 
   selectOrder(order: Order): void {

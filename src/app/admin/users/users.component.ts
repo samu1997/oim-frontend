@@ -63,8 +63,8 @@ export class UsersComponent implements OnInit {
 
   loadUsers(): void {
     this.isLoading = true;
-    this.userService.getAllUsers().subscribe(
-      users => {
+    this.userService.getAllUsers().subscribe({
+      next: users => {
         // Assign random profile images for visualization
         this.users = users.map(user => ({
           ...user,
@@ -75,12 +75,12 @@ export class UsersComponent implements OnInit {
         this.dataSource.data = this.users;
         this.isLoading = false;
       },
-      error => {
+      error: error => {
         console.error('Error loading users:', error);
         this.snackBar.open('Failed to load users', 'Close', { duration: 3000 });
         this.isLoading = false;
       },
-    );
+    });
   }
 
   selectUser(user: User): void {
@@ -93,17 +93,17 @@ export class UsersComponent implements OnInit {
 
   loadUserOrders(userId: string): void {
     this.userOrdersLoading = true;
-    this.orderService.getAllOrders({ userId }).subscribe(
-      orders => {
+    this.orderService.getAllOrders({ userId }).subscribe({
+      next: orders => {
         this.userOrders = orders;
         this.userOrdersLoading = false;
       },
-      error => {
+      error: error => {
         console.error('Error loading user orders:', error);
         this.userOrdersLoading = false;
         this.snackBar.open('Failed to load user orders', 'Close', { duration: 3000 });
       },
-    );
+    });
   }
 
   updateRole(): void {
@@ -114,8 +114,8 @@ export class UsersComponent implements OnInit {
     const newRole = this.updateRoleForm.value.role;
     this.isUpdating = true;
 
-    this.userService.updateUserRole(this.selectedUser._id, newRole).subscribe(
-      updatedUser => {
+    this.userService.updateUserRole(this.selectedUser._id, newRole).subscribe({
+      next: updatedUser => {
         // Update user in the data source
         const index = this.users.findIndex(u => u._id === updatedUser._id);
         if (index !== -1) {
@@ -130,12 +130,12 @@ export class UsersComponent implements OnInit {
         this.selectedUser = null; // Close the detail view
         this.snackBar.open(`User role updated to ${updatedUser.role}`, 'Close', { duration: 3000 });
       },
-      error => {
+      error: error => {
         console.error('Error updating user role:', error);
         this.isUpdating = false;
         this.snackBar.open('Failed to update user role', 'Close', { duration: 3000 });
       },
-    );
+    });
   }
 
   cancelUpdate(): void {

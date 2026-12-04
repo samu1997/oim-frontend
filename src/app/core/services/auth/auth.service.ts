@@ -61,7 +61,7 @@ export class AuthService {
       }),
       catchError(error => {
         this.snackBar.open(error.error.message || 'Login failed', 'Close', { duration: 3000 });
-        return throwError(error);
+        return throwError(() => error);
       }),
     );
   }

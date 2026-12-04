@@ -5,7 +5,7 @@ import {
   withEventReplay,
   withNoIncrementalHydration,
 } from '@angular/platform-browser';
-import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -35,7 +35,7 @@ import { inventoryReducer } from './core/redux/reducers/inventory.reducer';
   ],
   providers: [
     provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
-    provideHttpClient(withInterceptors([jwtInterceptor]), withFetch()),
+    provideHttpClient(withInterceptors([jwtInterceptor])),
   ],
   bootstrap: [AppComponent],
   exports: [],

@@ -15,3 +15,16 @@ body {
   align-items: baseline;
   gap: 10px;
 }
+
+app-orders .status-timeline .mat-vertical-stepper-header {
+  pointer-events: none !important;
+}
+
+app-orders .status-timeline .mat-step-icon {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+app-orders .status-timeline .mat-step-icon.mat-step-icon-selected,
+app-orders .status-timeline .mat-step-icon.mat-step-icon-state-done {
+  background-color: #00acc1;
+}

@@ -56,15 +56,15 @@ export class AddInventoryComponent implements OnInit {
   }
 
   loadCategories(): void {
-    this.inventoryService.getCategories().subscribe(
-      categories => {
+    this.inventoryService.getCategories().subscribe({
+      next: categories => {
         this.categories = categories;
       },
-      error => {
+      error: error => {
         console.error('Error fetching categories', error);
         this.snackBar.open('Error loading categories', 'Close', { duration: 3000 });
       },
-    );
+    });
   }
 
   onSubmit(): void {
@@ -75,20 +75,20 @@ export class AddInventoryComponent implements OnInit {
     this.isSubmitting = true;
     const formData = this.inventoryForm.value;
 
-    this.inventoryService.createInventoryItem(formData).subscribe(
-      response => {
+    this.inventoryService.createInventoryItem(formData).subscribe({
+      next: response => {
         this.isSubmitting = false;
         this.snackBar.open('Inventory item added successfully', 'Close', { duration: 3000 });
         this.router.navigate(['/inventory']);
       },
-      error => {
+      error: error => {
         this.isSubmitting = false;
         console.error('Error adding inventory item', error);
         this.snackBar.open(error.error.message || 'Error adding inventory item', 'Close', {
           duration: 3000,
         });
       },
-    );
+    });
   }
 
   selectImage(image: string): void {

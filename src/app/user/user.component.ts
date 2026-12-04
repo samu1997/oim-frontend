@@ -50,8 +50,8 @@ export class UserComponent implements OnInit {
 
   loadUserProfile(): void {
     this.isLoading = true;
-    this.userService.getCurrentUser().subscribe(
-      user => {
+    this.userService.getCurrentUser().subscribe({
+      next: user => {
         this.currentUser = user;
         this.selectedAvatar = user.profileImage || null;
 
@@ -64,12 +64,12 @@ export class UserComponent implements OnInit {
 
         this.isLoading = false;
       },
-      error => {
+      error: error => {
         console.error('Error loading user profile:', error);
         this.snackBar.open('Failed to load profile', 'Close', { duration: 3000 });
         this.isLoading = false;
       },
-    );
+    });
   }
 
   toggleEditMode(): void {
@@ -107,8 +107,8 @@ export class UserComponent implements OnInit {
         department: formValues.department,
         profileImage: this.selectedAvatar || undefined,
       })
-      .subscribe(
-        updatedUser => {
+      .subscribe({
+        next: updatedUser => {
           this.currentUser = updatedUser;
           this.isUpdating = false;
           this.isEditing = false;
@@ -118,11 +118,11 @@ export class UserComponent implements OnInit {
 
           this.snackBar.open('Profile updated successfully', 'Close', { duration: 3000 });
         },
-        error => {
+        error: error => {
           console.error('Error updating profile:', error);
           this.isUpdating = false;
           this.snackBar.open('Failed to update profile', 'Close', { duration: 3000 });
         },
-      );
+      });
   }
 }

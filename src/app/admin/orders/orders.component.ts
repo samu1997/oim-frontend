@@ -71,45 +71,45 @@ export class OrdersComponent implements OnInit {
 
   loadOrders(): void {
     this.isLoading = true;
-    this.orderService.getAllOrders().subscribe(
-      orders => {
+    this.orderService.getAllOrders().subscribe({
+      next: orders => {
         this.orders = orders;
         this.dataSource.data = this.orders;
         this.isLoading = false;
       },
-      error => {
+      error: error => {
         console.error('Error loading orders:', error);
         this.snackBar.open('Failed to load orders', 'Close', { duration: 3000 });
         this.isLoading = false;
       },
-    );
+    });
   }
 
   loadUsers(): void {
-    this.userService.getAllUsers().subscribe(
-      users => {
+    this.userService.getAllUsers().subscribe({
+      next: users => {
         this.users = users;
       },
-      error => {
+      error: error => {
         console.error('Error loading users:', error);
       },
-    );
+    });
   }
 
   applyFilter(filterValue: OrderFilter): void {
     this.isLoading = true;
 
-    this.orderService.getAllOrders(filterValue).subscribe(
-      orders => {
+    this.orderService.getAllOrders(filterValue).subscribe({
+      next: orders => {
         this.orders = orders;
         this.dataSource.data = this.orders;
         this.isLoading = false;
       },
-      error => {
+      error: error => {
         console.error('Error filtering orders:', error);
         this.isLoading = false;
       },
-    );
+    });
   }
 
   clearFilters(): void {
@@ -160,8 +160,8 @@ export class OrdersComponent implements OnInit {
 
     this.orderService
       .updateOrderStatus(this.selectedOrder._id, formValues.status, formValues.comments)
-      .subscribe(
-        updatedOrder => {
+      .subscribe({
+        next: updatedOrder => {
           // Update order in the data source
           const index = this.orders.findIndex(o => o._id === updatedOrder._id);
           if (index !== -1) {
@@ -175,12 +175,12 @@ export class OrdersComponent implements OnInit {
             duration: 3000,
           });
         },
-        error => {
+        error: error => {
           console.error('Error updating order status:', error);
           this.isUpdating = false;
           this.snackBar.open('Failed to update order status', 'Close', { duration: 3000 });
         },
-      );
+      });
   }
 
   cancelUpdate(): void {
