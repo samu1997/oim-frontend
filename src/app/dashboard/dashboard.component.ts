@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { OrderService } from '../core/services/order/order-service.service';
@@ -13,6 +13,7 @@ import { User } from '../core/models/user.model';
   selector: 'app-dashboard',
   standalone: false,
   templateUrl: './dashboard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 import { MatPaginator } from '@angular/material/paginator';
@@ -16,6 +16,7 @@ import { User } from '../../core/models/user.model';
   selector: 'app-orders',
   standalone: false,
   templateUrl: './orders.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './orders.component.scss',
 })
 export class OrdersComponent implements OnInit {

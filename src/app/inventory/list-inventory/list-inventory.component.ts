@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -25,6 +25,7 @@ import { InventoryState } from '../../core/redux/reducers/inventory.reducer';
   selector: 'app-list-inventory',
   standalone: false,
   templateUrl: './list-inventory.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './list-inventory.component.scss',
 })
 export class ListInventoryComponent {

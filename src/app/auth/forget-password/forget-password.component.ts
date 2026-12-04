@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -10,6 +10,7 @@ import { AuthService } from '../../core/services/auth/auth.service';
   selector: 'app-forget-password',
   standalone: false,
   templateUrl: './forget-password.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './forget-password.component.scss',
 })
 export class ForgetPasswordComponent implements OnInit {

@@ -21,12 +21,12 @@
               <div class="profile-image-container">
                 <div
                   class="profile-image"
-                [style.background-image]="
-                  'url(' +
-                  (selectedAvatar ||
-                    'https://images.unsplash.com/photo-1438761681033-6461ffad8d80') +
-                  ')'
-                "
+                  [style.background-image]="
+                    'url(' +
+                    (selectedAvatar ||
+                      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80') +
+                    ')'
+                  "
                 ></div>
                 @if (isEditing) {
                   <button
@@ -34,7 +34,7 @@
                     color="primary"
                     class="change-photo-btn"
                     [matMenuTriggerFor]="avatarMenu"
-                    >
+                  >
                     <mat-icon>photo_camera</mat-icon>
                   </button>
                 }
@@ -47,7 +47,7 @@
                           class="avatar-option"
                           [class.selected]="selectedAvatar === avatar"
                           (click)="selectAvatar(avatar)"
-                          >
+                        >
                           <div
                             class="avatar-preview"
                             [style.background-image]="'url(' + avatar + ')'"
@@ -61,8 +61,8 @@
               <div
                 class="role-badge"
                 [ngClass]="currentUser?.role === 'admin' ? 'role-admin' : 'role-employee'"
-                >
-                {{ currentUser?.role | titlecase }}
+              >
+                {{ $safeNavigationMigration(currentUser?.role) | titlecase }}
               </div>
             </div>
             <!-- Profile Form Section -->
@@ -75,16 +75,12 @@
                     formControlName="name"
                     [readonly]="!isEditing"
                     placeholder="Enter your name"
-                    />
+                  />
                   @if (profileForm.get('name')?.hasError('required')) {
-                    <mat-error>
-                      Name is required
-                    </mat-error>
+                    <mat-error> Name is required </mat-error>
                   }
                   @if (profileForm.get('name')?.hasError('minlength')) {
-                    <mat-error>
-                      Name must be at least 2 characters
-                    </mat-error>
+                    <mat-error> Name must be at least 2 characters </mat-error>
                   }
                 </mat-form-field>
                 <mat-form-field appearance="outline" class="form-field">
@@ -98,7 +94,7 @@
                     formControlName="department"
                     [readonly]="!isEditing"
                     placeholder="Enter your department"
-                    />
+                  />
                 </mat-form-field>
                 <!-- Profile Actions -->
                 <div class="profile-actions">
@@ -108,7 +104,7 @@
                       color="primary"
                       type="button"
                       (click)="toggleEditMode()"
-                      >
+                    >
                       <mat-icon>edit</mat-icon>
                       Edit Profile
                     </button>
@@ -120,7 +116,7 @@
                       color="primary"
                       type="submit"
                       [disabled]="profileForm.invalid || isUpdating"
-                      >
+                    >
                       @if (isUpdating) {
                         <mat-spinner diameter="20"></mat-spinner>
                       }
@@ -144,15 +140,21 @@
           <div class="account-info-grid">
             <div class="info-item">
               <span class="label">Member Since</span>
-              <span class="value">{{ currentUser?.createdAt | date: 'mediumDate' }}</span>
+              <span class="value">{{
+                $safeNavigationMigration(currentUser?.createdAt) | date: 'mediumDate'
+              }}</span>
             </div>
             <div class="info-item">
               <span class="label">Last Updated</span>
-              <span class="value">{{ currentUser?.updatedAt | date: 'mediumDate' }}</span>
+              <span class="value">{{
+                $safeNavigationMigration(currentUser?.updatedAt) | date: 'mediumDate'
+              }}</span>
             </div>
             <div class="info-item">
               <span class="label">Role</span>
-              <span class="value">{{ currentUser?.role | titlecase }}</span>
+              <span class="value">{{
+                $safeNavigationMigration(currentUser?.role) | titlecase
+              }}</span>
             </div>
             <div class="info-item">
               <span class="label">Department</span>

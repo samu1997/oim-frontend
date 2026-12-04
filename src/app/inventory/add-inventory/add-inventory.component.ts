@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -10,6 +10,7 @@ import { InventoryService } from '../../core/services/inventory/inventory.servic
   selector: 'app-add-inventory',
   standalone: false,
   templateUrl: './add-inventory.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './add-inventory.component.scss',
 })
 export class AddInventoryComponent implements OnInit {

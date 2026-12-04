@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
@@ -10,6 +10,7 @@ import { Order } from '../../core/models/order.model';
   selector: 'app-orders',
   standalone: false,
   templateUrl: './orders.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './orders.component.scss',
 })
 export class OrdersComponent {
