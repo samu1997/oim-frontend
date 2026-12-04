@@ -1,180 +1,145 @@
-<div class="dashboard-container">
-  <div class="dashboard-header">
-    <div class="welcome-section">
-      <h1>Welcome, {{ currentUser?.name }}</h1>
-      <p>Here's an overview of your office inventory system</p>
+<div class="oim-page dashboard-container">
+  <div class="oim-page-header">
+    <div class="oim-page-header__copy">
+      <h1>Welcome, {{ currentUser?.name || 'Operator' }}</h1>
+      <p>Live overview of office supply stock and recent order activity.</p>
+    </div>
+    <div class="oim-page-actions">
+      <button type="button" mat-stroked-button (click)="navigateTo('/dashboard/orders')">
+        Order History
+      </button>
+      <button type="button" mat-raised-button color="primary" (click)="navigateTo('/inventory')">
+        Browse Inventory
+      </button>
     </div>
   </div>
 
-  <!-- Loading Spinner -->
+  <!-- Skeleton Loading State -->
   @if (isLoading) {
-    <div class="loading-container">
-      <mat-spinner></mat-spinner>
-      <p>Loading dashboard data...</p>
+    <div
+      class="oim-skeleton-panel loading-container"
+      role="status"
+      aria-label="Loading dashboard data"
+    >
+      <div class="oim-skel-row">
+        <div class="oim-skel-line oim-skel-line--lg"></div>
+        <div class="oim-skel-line oim-skel-line--lg"></div>
+        <div class="oim-skel-line oim-skel-line--lg"></div>
+      </div>
+      <div class="oim-skel-row">
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+      </div>
+      <div class="oim-skel-row">
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+      </div>
     </div>
   }
 
   @if (!isLoading) {
     <div class="dashboard-content">
-      <!-- Stats Cards -->
-      <div class="stats-cards">
-        <mat-card class="stats-card" (click)="navigateTo('/dashboard/orders')">
-          <mat-card-content>
-            <div class="stats-icon primary">
-              <mat-icon>receipt</mat-icon>
-            </div>
-            <div class="stats-info">
-              <h3>{{ totalOrdersCount }}</h3>
-              <p>Total Orders</p>
-            </div>
-          </mat-card-content>
-        </mat-card>
-        <mat-card class="stats-card" (click)="navigateTo('/inventory')">
-          <mat-card-content>
-            <div class="stats-icon accent">
-              <mat-icon>inventory_2</mat-icon>
-            </div>
-            <div class="stats-info">
-              <h3>{{ totalInventoryCount }}</h3>
-              <p>Inventory Items</p>
-            </div>
-          </mat-card-content>
-        </mat-card>
-        <mat-card class="stats-card" (click)="navigateTo('/dashboard/orders')">
-          <mat-card-content>
-            <div class="stats-icon warning">
-              <mat-icon>pending_actions</mat-icon>
-            </div>
-            <div class="stats-info">
-              <h3>{{ orderStatusCounts['pending'] }}</h3>
-              <p>Pending Orders</p>
-            </div>
-          </mat-card-content>
-        </mat-card>
-        <mat-card class="stats-card" (click)="navigateTo('/dashboard/orders')">
-          <mat-card-content>
-            <div class="stats-icon success">
-              <mat-icon>done_all</mat-icon>
-            </div>
-            <div class="stats-info">
-              <h3>{{ orderStatusCounts['delivered'] }}</h3>
-              <p>Completed Orders</p>
-            </div>
-          </mat-card-content>
-        </mat-card>
-      </div>
-      <!-- Main Dashboard Widgets -->
+      <!-- Hairline Tabular KPI Rail (Console material, zero icon coins) -->
+      <section class="kpi-rail" aria-label="Summary figures">
+        <button type="button" class="kpi-cell" (click)="navigateTo('/dashboard/orders')">
+          <span class="kpi-label">Total Orders</span>
+          <span class="kpi-value measured">{{ totalOrdersCount }}</span>
+        </button>
+        <button type="button" class="kpi-cell" (click)="navigateTo('/inventory')">
+          <span class="kpi-label">Low Stock Items</span>
+          <span class="kpi-value measured kpi-value--cool">{{ totalInventoryCount }}</span>
+        </button>
+        <button type="button" class="kpi-cell" (click)="navigateTo('/dashboard/orders')">
+          <span class="kpi-label">Pending Orders</span>
+          <span class="kpi-value measured kpi-value--accent">{{
+            orderStatusCounts['pending']
+          }}</span>
+        </button>
+        <button type="button" class="kpi-cell" (click)="navigateTo('/dashboard/orders')">
+          <span class="kpi-label">Completed Orders</span>
+          <span class="kpi-value measured">{{ orderStatusCounts['delivered'] }}</span>
+        </button>
+      </section>
+
+      <!-- Main Operations Ledger -->
       <div class="dashboard-widgets">
         <!-- Recent Orders -->
-        <mat-card class="dashboard-widget">
-          <mat-card-header>
-            <mat-card-title>
-              <div class="widget-title">
-                <mat-icon>receipt_long</mat-icon>
-                <span>Recent Orders</span>
-              </div>
-            </mat-card-title>
-            <div class="widget-actions">
-              <button mat-button color="primary" (click)="navigateTo('dashboard/orders')">
-                View All
-              </button>
-            </div>
-          </mat-card-header>
-          <mat-divider></mat-divider>
-          <mat-card-content>
-            @if (recentOrders.length === 0) {
-              <div class="empty-state">
-                <mat-icon>receipt_long</mat-icon>
-                <p>No recent orders found</p>
-                <button mat-raised-button color="primary" (click)="navigateTo('/inventory')">
-                  Browse Inventory
-                </button>
-              </div>
-            }
-            @if (recentOrders.length > 0) {
-              <mat-list class="list-max-height">
-                @for (order of recentOrders; track order) {
-                  <mat-list-item>
-                    <div (click)="goToOrderDetails(order._id)" class="order-list-item">
-                      <div class="order-info">
-                        <h3>Order #{{ order._id.substring(0, 8) }}</h3>
-                        <p>{{ formatDate(order.createdAt) }}</p>
-                      </div>
-                      <div class="order-details">
-                        <span>{{ order.totalItems }} items</span>
-                        <div class="order-status" [ngClass]="order.status">
-                          {{ order.status | titlecase }}
-                        </div>
-                      </div>
-                    </div>
-                    <mat-divider></mat-divider>
-                  </mat-list-item>
-                }
-              </mat-list>
-            }
-          </mat-card-content>
-        </mat-card>
-        <!-- Low Stock Items -->
-        <mat-card class="dashboard-widget">
-          <mat-card-header>
-            <mat-card-title>
-              <div class="widget-title">
-                <mat-icon>warning</mat-icon>
-                <span>Low Stock Items</span>
-              </div>
-            </mat-card-title>
-            <div class="widget-actions">
-              <button mat-button color="primary" (click)="navigateTo('/inventory')">View All</button>
-            </div>
-          </mat-card-header>
-          <mat-divider></mat-divider>
-          <mat-card-content>
-            @if (lowStockItems.length === 0) {
-              <div class="empty-state">
-                <mat-icon class="white-icon">inventory_2</mat-icon>
-                <p>No low stock items found</p>
-              </div>
-            }
-            @if (lowStockItems.length > 0) {
-              <mat-list>
-                @for (item of lowStockItems; track item) {
-                  <mat-list-item>
-                    <div class="inventory-list-item">
-                      <div class="inventory-info">
-                        <h3>{{ item.name }}</h3>
-                        <p>{{ item.category }}</p>
-                      </div>
-                      <div class="inventory-stock">
-                        <mat-progress-bar
-                          mode="determinate"
-                          [value]="(item.availableQuantity / item.quantity) * 100"
-                        ></mat-progress-bar>
-                        <span>{{ item.availableQuantity }} / {{ item.quantity }} {{ item.unit }}</span>
-                      </div>
-                    </div>
-                    <mat-divider></mat-divider>
-                  </mat-list-item>
-                }
-              </mat-list>
-            }
-          </mat-card-content>
-        </mat-card>
-      </div>
-      <!-- Featured Section -->
-      <mat-card class="featured-section">
-        <div class="featured-image-container">
-          <img [src]="featuredWorkspaceImage" alt="Office Workspace" class="featured-image" />
-          <div class="featured-overlay">
-            <div class="featured-content">
-              <h2>Manage Your Office Inventory Efficiently</h2>
-              <p>Browse our inventory catalog and place orders for the supplies you need.</p>
-              <button mat-raised-button color="primary" (click)="navigateTo('/inventory')">
+        <section class="oim-panel" aria-label="Recent orders">
+          <div class="oim-panel__head">
+            <h2>Recent Orders</h2>
+            <button type="button" mat-button (click)="navigateTo('dashboard/orders')">
+              View All
+            </button>
+          </div>
+
+          @if (recentOrders.length === 0) {
+            <div class="panel-empty">
+              <p>
+                No recent orders found. Browse the inventory catalog to submit a supply request.
+              </p>
+              <button type="button" mat-stroked-button (click)="navigateTo('/inventory')">
                 Browse Inventory
               </button>
             </div>
+          } @else {
+            <ul class="ledger-list">
+              @for (order of recentOrders; track order._id) {
+                <li>
+                  <button type="button" (click)="goToOrderDetails(order._id)" class="ledger-row">
+                    <div class="ledger-main">
+                      <span class="order-id measured">#{{ order._id.substring(0, 8) }}</span>
+                      <span class="row-sub">{{ formatDate(order.createdAt) }}</span>
+                    </div>
+                    <span class="row-qty measured">{{ order.totalItems }} items</span>
+                    <span class="oim-chip" [ngClass]="'oim-chip--' + order.status">
+                      {{ order.status | titlecase }}
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <!-- Low Stock Items -->
+        <section class="oim-panel" aria-label="Low stock items">
+          <div class="oim-panel__head">
+            <h2>Low Stock Items</h2>
+            <button type="button" mat-button (click)="navigateTo('/inventory')">View All</button>
           </div>
-        </div>
-      </mat-card>
+
+          @if (lowStockItems.length === 0) {
+            <div class="panel-empty">
+              <p>All tracked office supplies are above the low-stock threshold.</p>
+            </div>
+          } @else {
+            <ul class="ledger-list">
+              @for (item of lowStockItems; track item._id) {
+                <li class="stock-row">
+                  <div class="ledger-main">
+                    <span class="item-title">{{ item.name }}</span>
+                    <span class="row-sub">{{ item.category }}</span>
+                  </div>
+                  <div class="stock-meter">
+                    <mat-progress-bar
+                      mode="determinate"
+                      color="accent"
+                      [value]="
+                        item.quantity > 0 ? (item.availableQuantity / item.quantity) * 100 : 0
+                      "
+                    ></mat-progress-bar>
+                    <span class="row-qty measured">
+                      {{ item.availableQuantity }} / {{ item.quantity }} {{ item.unit }}
+                    </span>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
     </div>
   }
 </div>

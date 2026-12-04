@@ -1,95 +1,133 @@
-<div class="login-container">
-  <div class="login-banner">
-    <div class="banner-overlay">
-      <div class="banner-content">
-        <h1>Office Inventory Management</h1>
-        <p>Streamline your office inventory management with our comprehensive solution.</p>
-      </div>
+<div class="auth-shell">
+  <div class="auth-topbar">
+    <div class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor" />
+          <rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity="0.45" />
+          <rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity="0.45" />
+          <rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor" />
+        </svg>
+      </span>
+      <span>Office Inventory</span>
     </div>
+
+    <button
+      type="button"
+      class="mode-toggle"
+      (click)="toggleTheme()"
+      [attr.aria-label]="
+        (themeMode$ | async) === 'dark'
+          ? 'Switch to Console Paper light mode'
+          : 'Switch to Console Graphite dark mode'
+      "
+    >
+      <mat-icon aria-hidden="true">{{
+        (themeMode$ | async) === 'dark' ? 'light_mode' : 'dark_mode'
+      }}</mat-icon>
+      <span>{{ (themeMode$ | async) === 'dark' ? 'Paper' : 'Graphite' }}</span>
+    </button>
   </div>
 
-  <div class="login-form-container">
-    <div class="login-form-wrapper">
-      <mat-card class="login-card">
-        <mat-card-header>
-          <mat-card-title>Sign In</mat-card-title>
-          <mat-card-subtitle>Access your account</mat-card-subtitle>
-        </mat-card-header>
+  <div class="login-grid">
+    <section class="login-editorial" aria-label="Workspace overview">
+      <div class="editorial-copy">
+        <h1>Office Inventory Management</h1>
+        <p>
+          Track office supplies, submit department orders, and manage inventory approvals from one
+          register.
+        </p>
+      </div>
 
-        <mat-card-content>
-          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-            <mat-form-field appearance="outline" class="form-field">
-              <mat-label>Email</mat-label>
-              <input
-                matInput
-                formControlName="email"
-                placeholder="Enter your email"
-                type="email"
-                autocomplete="off"
-                />
-              <mat-icon matSuffix>email</mat-icon>
-              @if (loginForm.get('email')?.hasError('required')) {
-                <mat-error>
-                  Email is required
-                </mat-error>
-              }
-              @if (loginForm.get('email')?.hasError('email')) {
-                <mat-error>
-                  Please enter a valid email address
-                </mat-error>
-              }
-            </mat-form-field>
+      <dl class="oim-dl editorial-facts">
+        <div>
+          <dt>Stock ledger</dt>
+          <dd class="measured">Live quantities</dd>
+        </div>
+        <div>
+          <dt>Order trail</dt>
+          <dd class="measured">4 status stages</dd>
+        </div>
+        <div>
+          <dt>Access control</dt>
+          <dd class="measured">Role scoped</dd>
+        </div>
+      </dl>
+    </section>
 
-            <mat-form-field appearance="outline" class="form-field">
-              <mat-label>Password</mat-label>
-              <input
-                matInput
-                formControlName="password"
-                [type]="hidePassword ? 'password' : 'text'"
-                placeholder="Enter your password"
-                autocomplete="new-password"
-                />
-              <button
-                mat-icon-button
-                matSuffix
-                (click)="hidePassword = !hidePassword"
-                [attr.aria-label]="'Hide password'"
-                [attr.aria-pressed]="hidePassword"
-                type="button"
-                >
-                <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
-              </button>
-              @if (loginForm.get('password')?.hasError('required')) {
-                <mat-error>
-                  Password is required
-                </mat-error>
-              }
-              @if (loginForm.get('password')?.hasError('minlength')) {
-                <mat-error>
-                  Password must be at least 6 characters
-                </mat-error>
-              }
-            </mat-form-field>
+    <section class="login-form-container" aria-label="Sign in form">
+      <div class="oim-panel login-card">
+        <div class="login-card-head">
+          <h2>Sign In</h2>
+          <p>Access your account with your company email and password.</p>
+        </div>
 
-            <div class="form-actions">
-              <button
-                mat-raised-button
-                color="primary"
-                type="submit"
-                [disabled]="loginForm.invalid || isLoading"
-                class="submit-btn"
-                >
-                @if (isLoading) {
-                  <mat-spinner diameter="20"></mat-spinner>
-                }
-                @if (!isLoading) {
-                  <span>Sign In</span>
-                }
-              </button>
-            </div>
-          </form>
-        </mat-card-content>
-      </mat-card>
-    </div>
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Email</mat-label>
+            <input
+              matInput
+              formControlName="email"
+              placeholder="name@company.com"
+              type="email"
+              autocomplete="email"
+            />
+            <mat-icon matSuffix aria-hidden="true">email</mat-icon>
+            @if (loginForm.get('email')?.hasError('required')) {
+              <mat-error>Email is required</mat-error>
+            }
+            @if (loginForm.get('email')?.hasError('email')) {
+              <mat-error>Please enter a valid email address</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Password</mat-label>
+            <input
+              matInput
+              formControlName="password"
+              [type]="hidePassword ? 'password' : 'text'"
+              placeholder="At least 6 characters"
+              autocomplete="current-password"
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              (click)="hidePassword = !hidePassword"
+              [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'"
+              [attr.aria-pressed]="!hidePassword"
+              type="button"
+              class="visibility-btn"
+            >
+              <mat-icon aria-hidden="true">{{
+                hidePassword ? 'visibility_off' : 'visibility'
+              }}</mat-icon>
+            </button>
+            @if (loginForm.get('password')?.hasError('required')) {
+              <mat-error>Password is required</mat-error>
+            }
+            @if (loginForm.get('password')?.hasError('minlength')) {
+              <mat-error>Password must be at least 6 characters</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button
+              mat-raised-button
+              color="primary"
+              type="submit"
+              [disabled]="loginForm.invalid || isLoading"
+              class="submit-btn"
+            >
+              @if (isLoading) {
+                <mat-spinner diameter="18"></mat-spinner>
+              } @else {
+                <span>Sign In</span>
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
   </div>
 </div>

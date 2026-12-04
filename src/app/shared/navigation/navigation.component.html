@@ -1,92 +1,144 @@
-<mat-toolbar color="primary" class="header-toolbar">
-  <div class="logo-container">
-    <button mat-icon-button class="mobile-menu-btn" (click)="toggleMobileMenu()">
-      <mat-icon>menu</mat-icon>
-    </button>
-    <a class="app-title">
-      <span>Office Inventory</span>
-    </a>
-  </div>
-
-  <!-- Desktop Navigation -->
-  <div class="desktop-nav">
-    <nav class="nav-links">
-      <app-button
-        icon="dashboard"
-        buttonStyle="mat-button"
-        label="Dashboard"
-        routerLinkActive="active"
-        (buttonClick)="navigateToPage('dashboard')"
-        />
-      <app-button
-        icon="inventory_2"
-        buttonStyle="mat-button"
-        label="Inventory"
-        routerLinkActive="active"
-        (buttonClick)="navigateToPage('inventory')"
-        />
-      <app-button
-        icon="history"
-        buttonStyle="mat-button"
-        label="Order History"
-        routerLinkActive="active"
-        (buttonClick)="navigateToPage('/dashboard/orders')"
-        />
-      @if (isAdmin$ | async) {
-        <app-button
-          icon="supervisor_account"
-          buttonStyle="mat-button"
-          label="Manage Orders"
-          routerLinkActive="active"
-          (buttonClick)="navigateToPage('/admin/orders')"
-          />
-        <app-button
-          icon="admin_panel_settings"
-          buttonStyle="mat-button"
-          label="User Management"
-          routerLinkActive="active"
-          (buttonClick)="navigateToPage('/admin/users')"
-          />
-      }
-    </nav>
-  </div>
-
-  <!-- User Actions -->
-  <div class="user-actions">
-    <a mat-icon-button (click)="navigateToPage('dashboard/cart')" class="cart-btn">
-      <mat-icon
-        aria-hidden="false"
-        [matBadge]="cartItemCount$ | async"
-        [matBadgeHidden]="(cartItemCount$ | async) === 0"
-        matBadgeColor="accent"
-        >
-        shopping_cart
-      </mat-icon>
-    </a>
-    <button mat-button [matMenuTriggerFor]="userMenu" class="user-menu-btn">
-      <div class="user-info">
-        <mat-icon>account_circle</mat-icon>
-        <span class="username">{{ (currentUser$ | async)?.name }}</span>
-      </div>
-      <mat-icon>arrow_drop_down</mat-icon>
-    </button>
-    <mat-menu #userMenu="matMenu">
-      <a mat-menu-item (click)="navigateToPage('/user')">
-        <mat-icon>person</mat-icon>
-        <span>Profile</span>
-      </a>
-      <button mat-menu-item (click)="logout()">
-        <mat-icon>exit_to_app</mat-icon>
-        <span>Logout</span>
+<div class="header-shell">
+  <div class="header-inner">
+    <div class="logo-container">
+      <button
+        mat-icon-button
+        type="button"
+        class="mobile-menu-btn"
+        aria-label="Open navigation menu"
+        (click)="toggleMobileMenu()"
+      >
+        <mat-icon>menu</mat-icon>
       </button>
-    </mat-menu>
+      <a
+        class="app-title"
+        href="javascript:void(0)"
+        aria-label="Office Inventory home"
+        (click)="navigateToPage('dashboard')"
+      >
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor" />
+            <rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity="0.45" />
+            <rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity="0.45" />
+            <rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor" />
+          </svg>
+        </span>
+        <span>Office Inventory</span>
+      </a>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <div class="nav-links">
+        <app-button
+          icon="dashboard"
+          buttonStyle="mat-button"
+          label="Dashboard"
+          [CSSClass]="isRouteActive('/dashboard') ? 'nav-btn active' : 'nav-btn'"
+          routerLinkActive="active"
+          (buttonClick)="navigateToPage('dashboard')"
+        />
+        <app-button
+          icon="inventory_2"
+          buttonStyle="mat-button"
+          label="Inventory"
+          [CSSClass]="isRouteActive('/inventory') ? 'nav-btn active' : 'nav-btn'"
+          routerLinkActive="active"
+          (buttonClick)="navigateToPage('inventory')"
+        />
+        <app-button
+          icon="history"
+          buttonStyle="mat-button"
+          label="Order History"
+          [CSSClass]="isRouteActive('/dashboard/orders') ? 'nav-btn active' : 'nav-btn'"
+          routerLinkActive="active"
+          (buttonClick)="navigateToPage('/dashboard/orders')"
+        />
+        @if (isAdmin$ | async) {
+          <app-button
+            icon="supervisor_account"
+            buttonStyle="mat-button"
+            label="Manage Orders"
+            [CSSClass]="isRouteActive('/admin/orders') ? 'nav-btn active' : 'nav-btn'"
+            routerLinkActive="active"
+            (buttonClick)="navigateToPage('/admin/orders')"
+          />
+          <app-button
+            icon="admin_panel_settings"
+            buttonStyle="mat-button"
+            label="User Management"
+            [CSSClass]="isRouteActive('/admin/users') ? 'nav-btn active' : 'nav-btn'"
+            routerLinkActive="active"
+            (buttonClick)="navigateToPage('/admin/users')"
+          />
+        }
+      </div>
+    </nav>
+
+    <!-- User Actions -->
+    <div class="user-actions">
+      <button
+        type="button"
+        class="mode-toggle"
+        (click)="toggleTheme()"
+        [attr.aria-label]="
+          (themeMode$ | async) === 'dark'
+            ? 'Switch to Console Paper light mode'
+            : 'Switch to Console Graphite dark mode'
+        "
+        [attr.aria-pressed]="(themeMode$ | async) === 'light'"
+      >
+        <mat-icon aria-hidden="true">{{
+          (themeMode$ | async) === 'dark' ? 'light_mode' : 'dark_mode'
+        }}</mat-icon>
+        <span class="mode-label">{{ (themeMode$ | async) === 'dark' ? 'Paper' : 'Graphite' }}</span>
+      </button>
+
+      <a
+        href="javascript:void(0)"
+        (click)="navigateToPage('dashboard/cart')"
+        class="cart-btn"
+        aria-label="Open cart"
+      >
+        <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+        <span class="cart-label">Cart</span>
+        @if (((cartItemCount$ | async) ?? 0) > 0) {
+          <span class="cart-count measured">{{ cartItemCount$ | async }}</span>
+        }
+      </a>
+
+      <button mat-button type="button" [matMenuTriggerFor]="userMenu" class="user-menu-btn">
+        <span class="user-info">
+          <mat-icon aria-hidden="true">account_circle</mat-icon>
+          <span class="username">{{ (currentUser$ | async)?.name || 'Account' }}</span>
+          <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+        </span>
+      </button>
+
+      <mat-menu #userMenu="matMenu">
+        <a mat-menu-item (click)="navigateToPage('/user')">
+          <mat-icon>person</mat-icon>
+          <span>Profile</span>
+        </a>
+        <button mat-menu-item type="button" (click)="logout()">
+          <mat-icon>exit_to_app</mat-icon>
+          <span>Logout</span>
+        </button>
+      </mat-menu>
+    </div>
   </div>
-</mat-toolbar>
+</div>
 
 <!-- Mobile Navigation Drawer -->
-<div class="mobile-nav" [class.open]="isMobileMenuOpen">
+<aside
+  class="mobile-nav"
+  [class.open]="isMobileMenuOpen"
+  [attr.aria-hidden]="!isMobileMenuOpen"
+  aria-label="Mobile navigation"
+>
   <div class="mobile-nav-header">
-    <span>{{ (currentUser$ | async)?.name }}</span>
+    <span>{{ (currentUser$ | async)?.name || 'Office Inventory' }}</span>
     <app-button icon="close" buttonStyle="mat-icon-button" (buttonClick)="toggleMobileMenu()" />
   </div>
   <mat-divider></mat-divider>
@@ -95,23 +147,26 @@
       icon="dashboard"
       buttonStyle="mat-button"
       label="Dashboard"
+      [CSSClass]="isRouteActive('/dashboard') ? 'mobile-nav-btn active' : 'mobile-nav-btn'"
       routerLinkActive="active"
       (buttonClick)="navigateToPage('dashboard'); toggleMobileMenu()"
-      />
+    />
     <app-button
       icon="inventory_2"
       buttonStyle="mat-button"
       label="Inventory"
+      [CSSClass]="isRouteActive('/inventory') ? 'mobile-nav-btn active' : 'mobile-nav-btn'"
       routerLinkActive="active"
       (buttonClick)="navigateToPage('inventory'); toggleMobileMenu()"
-      />
+    />
     <app-button
       icon="history"
       buttonStyle="mat-button"
       label="Order History"
+      [CSSClass]="isRouteActive('/dashboard/orders') ? 'mobile-nav-btn active' : 'mobile-nav-btn'"
       routerLinkActive="active"
       (buttonClick)="navigateToPage('/dashboard/orders'); toggleMobileMenu()"
-      />
+    />
     @if (isAdmin$ | async) {
       <mat-divider></mat-divider>
       <div class="nav-section-label">Admin</div>
@@ -119,36 +174,46 @@
         icon="supervisor_account"
         buttonStyle="mat-button"
         label="Manage Orders"
+        [CSSClass]="isRouteActive('/admin/orders') ? 'mobile-nav-btn active' : 'mobile-nav-btn'"
         routerLinkActive="active"
         (buttonClick)="navigateToPage('/admin/orders'); toggleMobileMenu()"
-        />
+      />
       <app-button
         icon="admin_panel_settings"
         buttonStyle="mat-button"
         label="User Management"
+        [CSSClass]="isRouteActive('/admin/users') ? 'mobile-nav-btn active' : 'mobile-nav-btn'"
         routerLinkActive="active"
         (buttonClick)="navigateToPage('/admin/users'); toggleMobileMenu()"
-        />
+      />
     }
     <mat-divider></mat-divider>
+    <button type="button" class="mobile-mode-btn" (click)="toggleTheme()">
+      <mat-icon aria-hidden="true">{{
+        (themeMode$ | async) === 'dark' ? 'light_mode' : 'dark_mode'
+      }}</mat-icon>
+      <span>{{
+        (themeMode$ | async) === 'dark' ? 'Switch to Paper (light)' : 'Switch to Graphite (dark)'
+      }}</span>
+    </button>
     <app-button
       routerLinkActive="active"
       icon="person"
       buttonStyle="mat-button"
       label="Profile"
+      CSSClass="mobile-nav-btn"
       (buttonClick)="toggleMobileMenu(); navigateToPage('/user')"
-      />
-
+    />
     <app-button
       icon="exit_to_app"
       buttonStyle="mat-button"
       label="Logout"
+      CSSClass="mobile-nav-btn"
       (buttonClick)="logout()"
-      />
+    />
   </div>
-</div>
+</aside>
 
-<!-- Mobile menu backdrop -->
 @if (isMobileMenuOpen) {
   <div class="mobile-backdrop" (click)="toggleMobileMenu()"></div>
 }

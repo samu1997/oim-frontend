@@ -34,6 +34,7 @@ export class ListInventoryComponent {
   categories: string[] = [];
   filterForm: FormGroup;
   isLoading = true;
+  viewMode: 'table' | 'grid' = 'table';
   displayedColumns: string[] = [
     'image',
     'name',
@@ -43,8 +44,8 @@ export class ListInventoryComponent {
     'actions',
   ];
 
-  inventory$: Observable<any[]>;
-  category$: Observable<any[]>;
+  inventory$: Observable<InventoryItem[]>;
+  category$: Observable<string[]>;
   inventoryLoading$: Observable<boolean>;
   isAdmin: boolean = false;
 
@@ -74,27 +75,28 @@ export class ListInventoryComponent {
     this.store.dispatch(loadCategory());
     this.store.dispatch(loadInventory({ filter: {} }));
 
-    // Check if user is admin
     this.isAdmin = this.authService.isAdmin();
 
-    // Subscribe to filter form changes
     this.filterForm.valueChanges.subscribe(filters => {
       this.applyFilter(filters);
     });
   }
 
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
 
-  navigateToPage(id: string) {
+  setViewMode(mode: 'table' | 'grid'): void {
+    this.viewMode = mode;
+  }
+
+  navigateToPage(id: string): void {
     this.router.navigate([id], { relativeTo: this.route });
   }
 
   applyFilter(filterValue: InventoryFilter): void {
     this.isLoading = true;
-
     this.store.dispatch(loadInventory({ filter: filterValue }));
   }
 
@@ -108,7 +110,6 @@ export class ListInventoryComponent {
   }
 
   addToCart(item: InventoryItem): void {
-    // Convert inventory item to cart item
     const cartItem: CartItem = {
       _id: item._id,
       inventoryItem: item._id,
@@ -125,11 +126,11 @@ export class ListInventoryComponent {
   getStatusClass(status: string): string {
     switch (status) {
       case 'available':
-        return 'status-available';
+        return 'oim-chip--available';
       case 'low':
-        return 'status-low';
+        return 'oim-chip--low';
       case 'out_of_stock':
-        return 'status-out';
+        return 'oim-chip--out';
       default:
         return '';
     }

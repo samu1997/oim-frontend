@@ -3,3 +3,4 @@ node_modules
 dist
 package-lock.json
 .angular/cache/19.2.3/oim-frontend/.tsbuildinfo
+.hallmark/

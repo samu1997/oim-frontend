@@ -1,139 +1,141 @@
-<div class="order-status-container">
-  <div class="order-status-header">
-    <h1>Track Orders</h1>
+<div class="oim-page order-status-container">
+  <div class="oim-page-header">
+    <div class="oim-page-header__copy">
+      <h1>Track Orders</h1>
+      <p>Select any order to inspect requested line items and its approval timeline.</p>
+    </div>
+    <div class="oim-page-actions">
+      <a mat-stroked-button routerLink="/inventory">Browse Inventory</a>
+    </div>
   </div>
 
-  <!-- Loading Spinner -->
+  <!-- Loading Skeleton -->
   @if (isLoading) {
-    <div class="loading-container">
-      <mat-spinner></mat-spinner>
-      <p>Loading order status...</p>
+    <div class="oim-skeleton-panel" role="status" aria-label="Loading order status">
+      <div class="oim-skel-row">
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+      </div>
+      <div class="oim-skel-row">
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+      </div>
     </div>
   }
 
   @if (!isLoading) {
     <div class="order-status-content">
-      <!-- Empty State -->
       @if (orders.length === 0) {
-        <div class="empty-state">
-          <mat-icon>receipt_long</mat-icon>
+        <div class="oim-empty">
           <h2>No Orders Found</h2>
-          <p>You haven't placed any orders yet. Browse our inventory to place your first order.</p>
-          <button mat-raised-button color="primary" routerLink="/inventory">Browse Inventory</button>
+          <p>
+            You haven’t placed any orders yet. Browse the inventory catalog to submit your first
+            order.
+          </p>
+          <a mat-raised-button color="primary" routerLink="/inventory">Browse Inventory</a>
         </div>
       }
-      <!-- Orders Found -->
+
       @if (orders.length > 0) {
         <div class="order-tracking-layout">
           <!-- Order List -->
-          <mat-card class="orders-list-card">
-            <mat-card-header>
-              <mat-card-title>Your Orders</mat-card-title>
-            </mat-card-header>
-            <mat-divider></mat-divider>
-            <mat-card-content>
-              <mat-nav-list>
-                @for (order of orders; track order) {
-                  <a
-                    mat-list-item
+          <section class="oim-panel orders-list-panel" aria-label="Your orders">
+            <div class="oim-panel__head">
+              <h2>Your Orders</h2>
+              <span class="measured count-tag">{{ orders.length }}</span>
+            </div>
+            <ul class="orders-list">
+              @for (order of orders; track order._id) {
+                <li>
+                  <button
+                    type="button"
                     (click)="selectOrder(order)"
                     [class.selected]="selectedOrder?._id === order._id"
-                    class="order-list-item"
-                    >
-                    <div class="order-list-item">
-                      <div class="order-info">
-                        <h3>Order #{{ order._id.substring(0, 8) }}</h3>
-                        <p>{{ formatDate(order.createdAt) }}</p>
-                      </div>
-                      <div class="order-status-badge" [ngClass]="getStatusClass(order.status)">
-                        {{ order.status | titlecase }}
-                      </div>
+                    class="order-row-btn"
+                  >
+                    <div class="order-row-info">
+                      <span class="measured order-code">#{{ order._id.substring(0, 8) }}</span>
+                      <span class="order-date">{{ formatDate(order.createdAt) }}</span>
                     </div>
-                  </a>
-                }
-              </mat-nav-list>
-            </mat-card-content>
-          </mat-card>
-          <!-- Order Details -->
+                    <span class="oim-chip" [ngClass]="'oim-chip--' + order.status">
+                      {{ order.status | titlecase }}
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+
+          <!-- Order Details & Status Timeline -->
           @if (selectedOrder) {
             <div class="order-details-section">
-              <mat-card class="order-details-card">
-                <mat-card-header>
-                  <mat-card-title>Order Details</mat-card-title>
-                  <mat-card-subtitle>Order #{{ selectedOrder._id.substring(0, 8) }}</mat-card-subtitle>
-                </mat-card-header>
-                <mat-divider></mat-divider>
-                <mat-card-content>
-                  <div class="order-info-grid">
-                    <div class="info-item">
-                      <span class="label">Date:</span>
-                      <span class="value">{{ formatDate(selectedOrder.createdAt) }}</span>
+              <section class="oim-panel" aria-label="Selected order details">
+                <div class="oim-panel__head">
+                  <div>
+                    <h2>Order Details</h2>
+                    <span class="measured order-subtitle">
+                      Order #{{ selectedOrder._id.substring(0, 8) }}
+                    </span>
+                  </div>
+                  <span class="oim-chip" [ngClass]="'oim-chip--' + selectedOrder.status">
+                    {{ selectedOrder.status | titlecase }}
+                  </span>
+                </div>
+
+                <div class="oim-panel__body">
+                  <dl class="oim-dl">
+                    <div>
+                      <dt>Placed on</dt>
+                      <dd class="measured">{{ formatDate(selectedOrder.createdAt) }}</dd>
                     </div>
-                    <div class="info-item">
-                      <span class="label">Status:</span>
-                      <span class="value status-badge" [ngClass]="getStatusClass(selectedOrder.status)">
-                        {{ selectedOrder.status | titlecase }}
-                      </span>
-                    </div>
-                    <div class="info-item">
-                      <span class="label">Total Items:</span>
-                      <span class="value">{{ selectedOrder.totalItems }}</span>
+                    <div>
+                      <dt>Total items</dt>
+                      <dd class="measured">{{ selectedOrder.totalItems }}</dd>
                     </div>
                     @if (selectedOrder.comments) {
-                      <div class="info-item">
-                        <span class="label">Comments:</span>
-                        <span class="value comments">{{ selectedOrder.comments }}</span>
+                      <div>
+                        <dt>Comments</dt>
+                        <dd>{{ selectedOrder.comments }}</dd>
                       </div>
                     }
-                  </div>
-                  <h3 class="section-title">Order Items</h3>
-                  <div class="order-items-list">
+                  </dl>
+
+                  <h3 class="items-heading">Order Items</h3>
+                  <ul class="order-items-list">
                     @for (item of selectedOrder.items; track item) {
-                      <div class="order-item">
-                        <div class="item-info">
-                          <h4>{{ item.name }}</h4>
-                        </div>
-                        <div class="item-quantity">{{ item.quantity }} {{ item.unit }}</div>
-                      </div>
+                      <li class="order-item">
+                        <span class="item-name">{{ item.name }}</span>
+                        <span class="measured item-qty">{{ item.quantity }} {{ item.unit }}</span>
+                      </li>
                     }
-                  </div>
-                </mat-card-content>
-              </mat-card>
-              <mat-card class="order-tracking-card">
-                <mat-card-header>
-                  <mat-card-title>Order Status</mat-card-title>
-                </mat-card-header>
-                <mat-divider></mat-divider>
-                <mat-card-content>
-                  <div class="status-timeline">
-                    <mat-vertical-stepper [linear]="false" #stepper>
-                      @for (step of statusSteps; track step) {
-                        <mat-step
-                          [completed]="isStepComplete(step.value)"
-                          [editable]="false"
-                          >
-                          <ng-template matStepLabel>{{ step.label }}</ng-template>
-                          <div class="step-content">
-                            <div class="step-icon" [ngClass]="{ completed: isStepComplete(step.value) }">
-                              <mat-icon>{{ step.icon }}</mat-icon>
-                            </div>
-                            <div class="step-description">
-                              {{ step.description }}
-                            </div>
-                            @if (isStepComplete(step.value) && selectedOrder.status === step.value) {
-                              <div
-                                class="step-date"
-                                >
-                                Updated on {{ formatDate(selectedOrder.updatedAt) }}
-                              </div>
-                            }
-                          </div>
-                        </mat-step>
-                      }
-                    </mat-vertical-stepper>
-                  </div>
-                </mat-card-content>
-              </mat-card>
+                  </ul>
+                </div>
+              </section>
+
+              <section class="oim-panel" aria-label="Order status timeline">
+                <div class="oim-panel__head">
+                  <h2>Order Status</h2>
+                </div>
+                <div class="oim-panel__body status-timeline">
+                  <mat-vertical-stepper [linear]="false" #stepper>
+                    @for (step of statusSteps; track step.value) {
+                      <mat-step [completed]="isStepComplete(step.value)" [editable]="false">
+                        <ng-template matStepLabel>{{ step.label }}</ng-template>
+                        <div class="step-content">
+                          <p class="step-description">{{ step.description }}</p>
+                          @if (isStepComplete(step.value) && selectedOrder.status === step.value) {
+                            <p class="step-date measured">
+                              Updated on {{ formatDate(selectedOrder.updatedAt) }}
+                            </p>
+                          }
+                        </div>
+                      </mat-step>
+                    }
+                  </mat-vertical-stepper>
+                </div>
+              </section>
             </div>
           }
         </div>

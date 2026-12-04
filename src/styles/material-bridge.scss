@@ -1,0 +1,283 @@
+/* Bridge Angular Material M3 system tokens to Hallmark Console tokens */
+
+html {
+  --mat-sys-background: var(--color-paper);
+  --mat-sys-on-background: var(--color-ink);
+  --mat-sys-surface: var(--color-paper);
+  --mat-sys-surface-dim: var(--color-paper-3);
+  --mat-sys-surface-bright: var(--color-paper-2);
+  --mat-sys-surface-container-lowest: var(--color-paper-3);
+  --mat-sys-surface-container-low: var(--color-surface);
+  --mat-sys-surface-container: var(--color-surface);
+  --mat-sys-surface-container-high: var(--color-paper-2);
+  --mat-sys-surface-container-highest: var(--color-paper-2);
+  --mat-sys-surface-variant: var(--color-paper-2);
+  --mat-sys-surface-tint: var(--color-accent);
+  --mat-sys-on-surface: var(--color-ink);
+  --mat-sys-on-surface-variant: var(--color-muted);
+  --mat-sys-inverse-surface: var(--color-ink);
+  --mat-sys-inverse-on-surface: var(--color-paper);
+  --mat-sys-inverse-primary: var(--color-accent);
+
+  --mat-sys-primary: var(--color-accent);
+  --mat-sys-on-primary: var(--color-accent-ink);
+  --mat-sys-primary-container: var(--color-accent-soft);
+  --mat-sys-on-primary-container: var(--color-ink);
+
+  --mat-sys-secondary: var(--color-cool);
+  --mat-sys-on-secondary: var(--color-accent-ink);
+  --mat-sys-secondary-container: var(--color-cool-soft);
+  --mat-sys-on-secondary-container: var(--color-ink);
+
+  --mat-sys-tertiary: var(--color-cool);
+  --mat-sys-on-tertiary: var(--color-accent-ink);
+  --mat-sys-tertiary-container: var(--color-cool-soft);
+  --mat-sys-on-tertiary-container: var(--color-ink);
+
+  --mat-sys-error: var(--color-bad);
+  --mat-sys-on-error: var(--color-accent-ink);
+  --mat-sys-error-container: var(--color-bad-soft);
+  --mat-sys-on-error-container: var(--color-bad);
+
+  --mat-sys-outline: var(--color-rule-2);
+  --mat-sys-outline-variant: var(--color-rule);
+  --mat-sys-scrim: var(--color-scrim);
+  --mat-sys-shadow: transparent;
+
+  /* Console discipline: flat hairline surfaces, zero drop shadows */
+  --mat-sys-level0: none;
+  --mat-sys-level1: none;
+  --mat-sys-level2: none;
+  --mat-sys-level3: none;
+  --mat-sys-level4: none;
+  --mat-sys-level5: none;
+
+  /* Corners */
+  --mat-sys-corner-extra-small: var(--radius-chip);
+  --mat-sys-corner-small: var(--radius-pill);
+  --mat-sys-corner-medium: var(--radius-card);
+  --mat-sys-corner-large: var(--radius-card);
+  --mat-sys-corner-extra-large: var(--radius-card);
+
+  /* Typography */
+  --mat-sys-plain-font-family: var(--font-body);
+  --mat-sys-brand-font-family: var(--font-display);
+  --mat-sys-body-large: 400 var(--text-md) / 1.55 var(--font-body);
+  --mat-sys-body-large-font: var(--font-body);
+  --mat-sys-body-large-tracking: 0;
+  --mat-sys-body-medium: 400 var(--text-sm) / 1.45 var(--font-body);
+  --mat-sys-body-medium-font: var(--font-body);
+  --mat-sys-body-medium-tracking: 0;
+  --mat-sys-body-small: 400 var(--text-xs) / 1.4 var(--font-body);
+  --mat-sys-body-small-font: var(--font-body);
+  --mat-sys-body-small-tracking: 0;
+  --mat-sys-label-large: 500 var(--text-sm) / 1.25 var(--font-body);
+  --mat-sys-label-large-font: var(--font-body);
+  --mat-sys-label-large-tracking: 0;
+  --mat-sys-label-medium: 500 var(--text-xs) / 1.2 var(--font-body);
+  --mat-sys-label-medium-font: var(--font-body);
+  --mat-sys-label-medium-tracking: 0;
+  --mat-sys-label-small: 500 var(--text-xs) / 1.2 var(--font-body);
+  --mat-sys-label-small-font: var(--font-body);
+  --mat-sys-label-small-tracking: 0;
+  --mat-sys-title-large: 500 var(--text-xl) / 1.15 var(--font-display);
+  --mat-sys-title-large-font: var(--font-display);
+  --mat-sys-title-medium: 500 var(--text-md) / 1.3 var(--font-display);
+  --mat-sys-title-medium-font: var(--font-display);
+  --mat-sys-title-small: 500 var(--text-sm) / 1.3 var(--font-display);
+  --mat-sys-title-small-font: var(--font-display);
+  --mat-sys-headline-small: 500 var(--text-xl) / 1.1 var(--font-display);
+  --mat-sys-headline-small-font: var(--font-display);
+  --mat-sys-headline-medium: 500 var(--text-2xl) / 1.08 var(--font-display);
+  --mat-sys-headline-medium-font: var(--font-display);
+  --mat-sys-headline-large: 500 var(--text-3xl) / 1.05 var(--font-display);
+  --mat-sys-headline-large-font: var(--font-display);
+}
+
+/* Material component refinements */
+.mat-mdc-card {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-outlined-button,
+.mat-mdc-button {
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+  box-shadow: none;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-unelevated-button.mat-primary {
+  --mdc-protected-button-container-color: var(--color-accent);
+  --mdc-protected-button-label-text-color: var(--color-accent-ink);
+  --mdc-filled-button-container-color: var(--color-accent);
+  --mdc-filled-button-label-text-color: var(--color-accent-ink);
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.mat-mdc-raised-button.mat-primary:hover:not(:disabled),
+.mat-mdc-unelevated-button.mat-primary:hover:not(:disabled) {
+  background-color: var(--color-accent-deep);
+}
+
+.mat-mdc-raised-button.mat-accent,
+.mat-mdc-unelevated-button.mat-accent {
+  --mdc-protected-button-container-color: var(--color-paper-2);
+  --mdc-protected-button-label-text-color: var(--color-ink);
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule-2);
+}
+
+.mat-mdc-outlined-button {
+  border-color: var(--color-rule-2);
+  color: var(--color-ink);
+}
+
+.mat-mdc-outlined-button:hover:not(:disabled) {
+  background-color: var(--color-paper-2);
+}
+
+.mat-mdc-button:hover:not(:disabled),
+.mat-mdc-icon-button:hover:not(:disabled) {
+  background-color: var(--color-paper-2);
+}
+
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-container-shape: var(--radius-pill);
+  --mdc-outlined-text-field-outline-color: var(--color-rule-2);
+  --mdc-outlined-text-field-hover-outline-color: var(--color-ink-2);
+  --mdc-outlined-text-field-focus-outline-color: var(--color-focus);
+  --mdc-outlined-text-field-label-text-color: var(--color-muted);
+  --mdc-outlined-text-field-focus-label-text-color: var(--color-accent);
+  --mdc-outlined-text-field-input-text-color: var(--color-ink);
+  --mdc-outlined-text-field-caret-color: var(--color-accent);
+  --mdc-outlined-text-field-error-outline-color: var(--color-bad);
+  --mdc-outlined-text-field-error-label-text-color: var(--color-bad);
+  --mat-form-field-container-vertical-padding: 10px;
+}
+
+.mat-mdc-form-field-subscript-wrapper {
+  font-size: var(--text-xs);
+}
+
+.mat-mdc-select-panel,
+.mat-mdc-menu-panel,
+.mat-datepicker-content {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.mat-mdc-option:hover:not(.mdc-list-item--disabled),
+.mat-mdc-menu-item:hover:not([disabled]) {
+  background-color: var(--color-paper-2);
+}
+
+.mat-mdc-table {
+  background-color: transparent;
+  color: var(--color-ink);
+}
+
+.mat-mdc-header-row {
+  background-color: var(--color-paper-3);
+}
+
+.mat-mdc-header-cell {
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border-bottom-color: var(--color-rule-2);
+  white-space: nowrap;
+}
+
+.mat-mdc-cell {
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  border-bottom-color: var(--color-rule);
+}
+
+.mat-mdc-row {
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.mat-mdc-row:hover {
+  background-color: var(--color-paper-2);
+}
+
+.mat-mdc-paginator {
+  background-color: transparent;
+  color: var(--color-muted);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.mat-divider {
+  border-top-color: var(--color-rule);
+}
+
+.mat-mdc-progress-bar {
+  --mdc-linear-progress-active-indicator-color: var(--color-cool);
+  --mdc-linear-progress-track-color: var(--color-paper-3);
+  border-radius: var(--radius-chip);
+}
+
+.mat-mdc-progress-bar.mat-accent {
+  --mdc-linear-progress-active-indicator-color: var(--color-accent);
+}
+
+.mat-mdc-progress-bar.mat-warn {
+  --mdc-linear-progress-active-indicator-color: var(--color-bad);
+}
+
+.mat-mdc-snack-bar-container .mdc-snackbar__surface {
+  background-color: var(--color-paper-3);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+}
+
+.mat-stepper-vertical {
+  background-color: transparent;
+}
+
+app-orders .status-timeline .mat-vertical-stepper-header {
+  pointer-events: none;
+}
+
+app-orders .status-timeline .mat-step-icon {
+  background-color: var(--color-paper-3);
+  color: var(--color-muted);
+  border: var(--rule-hair) solid var(--color-rule-2);
+}
+
+app-orders .status-timeline .mat-step-icon.mat-step-icon-selected,
+app-orders .status-timeline .mat-step-icon.mat-step-icon-state-done {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent);
+}
+
+app-orders .status-timeline .mat-step-label {
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-weight: 500;
+}

@@ -1,30 +1,9 @@
-/* You can add global styles to this file, and also import other style files */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Console (deal 2/3, seed office-inventory-management-web-3d71·005f7b49·2026-12-04·r0) · redesign: full
+ * nav: top-bar (kept shell, refined density + Graphite/Paper toggle) · signature: operations inventory and order ledger · states: loading, empty, error, full · console: graphite+paper · modes: light+dark
+ * axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S4 R5 V5 · weakest: S, dashboard started with generic icon stat cards and a workspace banner; replaced with a hairline tabular KPI rail and live order/stock ledger */
 
-html,
-body {
-  height: 100%;
-}
-
-body {
-  margin: 0;
-  font-family: Roboto, 'Helvetica Neue', sans-serif;
-}
-
-.d-flex {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-app-orders .status-timeline .mat-vertical-stepper-header {
-  pointer-events: none !important;
-}
-
-app-orders .status-timeline .mat-step-icon {
-  background-color: rgba(0, 0, 0, 0.3);
-}
-
-app-orders .status-timeline .mat-step-icon.mat-step-icon-selected,
-app-orders .status-timeline .mat-step-icon.mat-step-icon-state-done {
-  background-color: #00acc1;
-}
+@use './styles/tokens.css';
+@use './styles/base.css';
+@use './styles/material-bridge.scss';
+@use './styles/patterns.scss';

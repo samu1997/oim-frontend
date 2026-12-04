@@ -1,142 +1,278 @@
-<div class="inventory-container">
-  <div class="inventory-header">
-    <h1>Inventory Items</h1>
-    <div class="inventory-actions">
-      @if (isAdmin) {
+<div class="oim-page inventory-container">
+  <div class="oim-page-header">
+    <div class="oim-page-header__copy">
+      <h1>Inventory Items</h1>
+      <p>Search available stock, inspect quantities, and add supplies to your cart.</p>
+    </div>
+
+    <div class="oim-page-actions">
+      <div class="view-toggle" role="group" aria-label="Inventory layout">
         <button
-          mat-raised-button
-          color="accent"
-          (click)="addNewItem()"
-          class="add-btn"
-          >
-          <mat-icon>add</mat-icon>
-          Add New Item
+          type="button"
+          class="view-toggle__btn"
+          [class.is-active]="viewMode === 'table'"
+          [attr.aria-pressed]="viewMode === 'table'"
+          (click)="setViewMode('table')"
+        >
+          Ledger
+        </button>
+        <button
+          type="button"
+          class="view-toggle__btn"
+          [class.is-active]="viewMode === 'grid'"
+          [attr.aria-pressed]="viewMode === 'grid'"
+          (click)="setViewMode('grid')"
+        >
+          Cards
+        </button>
+      </div>
+
+      @if (isAdmin) {
+        <button type="button" mat-stroked-button (click)="addNewItem()" class="add-btn">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          <span>Add New Item</span>
         </button>
       }
-      <a mat-raised-button color="primary" (click)="navigateToPage('/dashboard/cart')">
-        <mat-icon>shopping_cart</mat-icon>
-        View Cart
-      </a>
+
+      <button
+        type="button"
+        mat-raised-button
+        color="primary"
+        (click)="navigateToPage('/dashboard/cart')"
+      >
+        <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+        <span>View Cart</span>
+      </button>
     </div>
   </div>
 
-  <!-- Filter Section -->
-  <mat-card class="filter-card">
-    <mat-card-content>
-      <form [formGroup]="filterForm" class="filter-form">
-        <mat-form-field appearance="outline">
-          <mat-label>Search</mat-label>
-          <input matInput formControlName="search" placeholder="Search items..." />
-          <mat-icon matSuffix>search</mat-icon>
-        </mat-form-field>
+  <!-- Filter Bar -->
+  <section class="oim-filter-bar" aria-label="Filter inventory">
+    <form [formGroup]="filterForm" class="filter-form">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Search</mat-label>
+        <input matInput formControlName="search" placeholder="Search items…" />
+        <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+      </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Category</mat-label>
-          <mat-select formControlName="category">
-            <mat-option value="">All Categories</mat-option>
-            @for (category of category$ | async; track category) {
-              <mat-option [value]="category">
-                {{ category }}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Category</mat-label>
+        <mat-select formControlName="category">
+          <mat-option value="">All Categories</mat-option>
+          @for (category of category$ | async; track category) {
+            <mat-option [value]="category">{{ category }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Status</mat-label>
-          <mat-select formControlName="status">
-            <mat-option value="">All Status</mat-option>
-            <mat-option value="available">Available</mat-option>
-            <mat-option value="low">Low Stock</mat-option>
-            <mat-option value="out_of_stock">Out of Stock</mat-option>
-          </mat-select>
-        </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Status</mat-label>
+        <mat-select formControlName="status">
+          <mat-option value="">All Status</mat-option>
+          <mat-option value="available">Available</mat-option>
+          <mat-option value="low">Low Stock</mat-option>
+          <mat-option value="out_of_stock">Out of Stock</mat-option>
+        </mat-select>
+      </mat-form-field>
 
-        <button
-          type="button"
-          mat-stroked-button
-          color="primary"
-          (click)="clearFilters()"
-          class="clear-btn"
-          >
-          <mat-icon>clear</mat-icon>
-          Clear
-        </button>
-      </form>
-    </mat-card-content>
-  </mat-card>
+      <button type="button" mat-stroked-button (click)="clearFilters()" class="clear-btn">
+        <mat-icon aria-hidden="true">clear</mat-icon>
+        <span>Clear</span>
+      </button>
+    </form>
+  </section>
 
-  <!-- Loading Spinner -->
+  <!-- Loading Skeleton -->
   @if (inventoryLoading$ | async) {
-    <div class="loading-container">
-      <mat-spinner></mat-spinner>
-      <p>Loading inventory...</p>
+    <div class="oim-skeleton-panel" role="status" aria-label="Loading inventory">
+      <div class="oim-skel-row">
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+      </div>
+      <div class="oim-skel-row">
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+      </div>
+      <div class="oim-skel-row">
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+      </div>
     </div>
   }
 
-  <!-- Inventory List Table -->
   @if (!(inventoryLoading$ | async)) {
     <div class="inventory-table-container">
       @if ((inventory$ | async)?.length === 0) {
-        <div class="empty-state">
-          <mat-icon>inventory_2</mat-icon>
+        <div class="oim-empty">
           <h2>No Inventory Items Found</h2>
-          <p>Try adjusting your filters or come back later when new items are added.</p>
+          <p>Try adjusting your search or status filters, or clear filters to view all stock.</p>
+          <button type="button" mat-stroked-button (click)="clearFilters()">Clear Filters</button>
         </div>
       }
+
       @if (((inventory$ | async) ?? []).length > 0) {
-        <div class="inventory-grid">
-          @for (item of inventory$ | async; track item) {
-            <mat-card class="inventory-item-card">
-              <div class="inventory-image-container">
-                <img [src]="item.image" alt="{{ item.name }}" class="inventory-image" />
-                <div class="status-badge" [ngClass]="getStatusClass(item.status)">
-                  {{
-                  item.status === 'out_of_stock'
-                  ? 'Out of Stock'
-                  : item.status === 'low'
-                  ? 'Low Stock'
-                  : 'Available'
-                  }}
+        @if (viewMode === 'table') {
+          <div class="oim-panel">
+            <div class="oim-table-wrap">
+              <table class="inventory-ledger">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of inventory$ | async; track item._id) {
+                    <tr>
+                      <td>
+                        <div class="item-cell">
+                          @if (item.image) {
+                            <img
+                              [src]="item.image"
+                              alt=""
+                              width="40"
+                              height="40"
+                              class="item-thumb"
+                            />
+                          }
+                          <div class="item-copy">
+                            <span class="item-name">{{ item.name }}</span>
+                            <span class="item-desc">{{ item.description }}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="item-cat">{{ item.category }}</td>
+                      <td>
+                        <div class="stock-inline">
+                          <mat-progress-bar
+                            mode="determinate"
+                            [value]="
+                              item.quantity > 0 ? (item.availableQuantity / item.quantity) * 100 : 0
+                            "
+                            [color]="
+                              item.status === 'available'
+                                ? 'primary'
+                                : item.status === 'low'
+                                  ? 'accent'
+                                  : 'warn'
+                            "
+                          ></mat-progress-bar>
+                          <span class="measured stock-num">
+                            {{ item.availableQuantity }} / {{ item.quantity }} {{ item.unit }}
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="oim-chip" [ngClass]="getStatusClass(item.status)">
+                          {{
+                            item.status === 'out_of_stock'
+                              ? 'Out of Stock'
+                              : item.status === 'low'
+                                ? 'Low Stock'
+                                : 'Available'
+                          }}
+                        </span>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          mat-stroked-button
+                          [disabled]="
+                            item.status === 'out_of_stock' || item.availableQuantity === 0
+                          "
+                          (click)="addToCart(item)"
+                          class="row-action-btn"
+                        >
+                          <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+                          <span>Add to Cart</span>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <mat-paginator
+              [pageSizeOptions]="[12, 24, 36]"
+              showFirstLastButtons
+              aria-label="Select page of inventory items"
+            ></mat-paginator>
+          </div>
+        } @else {
+          <div class="inventory-grid">
+            @for (item of inventory$ | async; track item._id) {
+              <article class="oim-panel inventory-item-card">
+                @if (item.image) {
+                  <div class="inventory-image-container">
+                    <img [src]="item.image" [alt]="item.name" class="inventory-image" />
+                  </div>
+                }
+                <div class="card-body">
+                  <div class="card-top">
+                    <div class="item-copy">
+                      <h2 class="item-name">{{ item.name }}</h2>
+                      <span class="item-cat">{{ item.category }}</span>
+                    </div>
+                    <span class="oim-chip" [ngClass]="getStatusClass(item.status)">
+                      {{
+                        item.status === 'out_of_stock'
+                          ? 'Out of Stock'
+                          : item.status === 'low'
+                            ? 'Low Stock'
+                            : 'Available'
+                      }}
+                    </span>
+                  </div>
+                  <p class="item-description">{{ item.description }}</p>
+                  <div class="stock-inline">
+                    <mat-progress-bar
+                      mode="determinate"
+                      [value]="
+                        item.quantity > 0 ? (item.availableQuantity / item.quantity) * 100 : 0
+                      "
+                      [color]="
+                        item.status === 'available'
+                          ? 'primary'
+                          : item.status === 'low'
+                            ? 'accent'
+                            : 'warn'
+                      "
+                    ></mat-progress-bar>
+                    <span class="measured stock-num">
+                      {{ item.availableQuantity }} / {{ item.quantity }} {{ item.unit }}
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <mat-card-content>
-                <h3 class="item-name">{{ item.name }}</h3>
-                <p class="item-category">{{ item.category }}</p>
-                <p class="item-description">{{ item.description }}</p>
-                <div class="item-stock">
-                  <mat-progress-bar
-                    mode="determinate"
-                    [value]="(item.availableQuantity / item.quantity) * 100"
-              [color]="
-                item.status === 'available' ? 'primary' : item.status === 'low' ? 'accent' : 'warn'
-              "
-                    >
-                  </mat-progress-bar>
-                  <span>{{ item.availableQuantity }} / {{ item.quantity }} {{ item.unit }}</span>
-                </div>
-              </mat-card-content>
-              <mat-card-actions>
-                <button
-                  mat-raised-button
-                  color="primary"
-                  [disabled]="item.status === 'out_of_stock' || item.availableQuantity === 0"
-                  (click)="addToCart(item)"
+                <div class="card-foot">
+                  <button
+                    type="button"
+                    mat-stroked-button
+                    [disabled]="item.status === 'out_of_stock' || item.availableQuantity === 0"
+                    (click)="addToCart(item)"
+                    class="row-action-btn"
                   >
-                  <mat-icon>add_shopping_cart</mat-icon>
-                  Add to Cart
-                </button>
-              </mat-card-actions>
-            </mat-card>
-          }
-        </div>
+                    <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+                    <span>Add to Cart</span>
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+          <div class="paginator-panel oim-panel">
+            <mat-paginator
+              [pageSizeOptions]="[12, 24, 36]"
+              showFirstLastButtons
+              aria-label="Select page of inventory items"
+            ></mat-paginator>
+          </div>
+        }
       }
-      <mat-paginator
-        [pageSizeOptions]="[12, 24, 36]"
-        showFirstLastButtons
-        aria-label="Select page of inventory items"
-        >
-      </mat-paginator>
     </div>
   }
 </div>

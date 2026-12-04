@@ -1,10 +1,13 @@
-<div class="cart-container">
-  <div class="cart-header">
-    <h1>Your Cart</h1>
-    <div class="cart-actions">
-      <button mat-stroked-button color="primary" (click)="continueShopping()">
-        <mat-icon>keyboard_backspace</mat-icon>
-        Continue Shopping
+<div class="oim-page cart-container">
+  <div class="oim-page-header">
+    <div class="oim-page-header__copy">
+      <h1>Your Cart</h1>
+      <p>Review requested quantities and add instructions before submitting your supply order.</p>
+    </div>
+    <div class="oim-page-actions">
+      <button type="button" mat-stroked-button (click)="continueShopping()">
+        <mat-icon aria-hidden="true">keyboard_backspace</mat-icon>
+        <span>Continue Shopping</span>
       </button>
     </div>
   </div>
@@ -12,116 +15,130 @@
   <div class="cart-content">
     <!-- Empty Cart -->
     @if ((cartItemsCount$ | async) === 0) {
-      <div class="empty-cart">
-        <div class="empty-cart-content">
-          <img
-            src="https://images.unsplash.com/photo-1483181957632-8bda974cbc91"
-            alt="Empty Cart"
-            class="empty-cart-image"
-            />
-          <h2>Your cart is empty</h2>
-          <p>Looks like you haven't added any items to your cart yet.</p>
-          <button mat-raised-button color="primary" (click)="continueShopping()">
-            Browse Inventory
-          </button>
-        </div>
+      <div class="oim-empty">
+        <h2>Your cart is empty</h2>
+        <p>
+          You haven’t added any office supplies yet. Browse the inventory catalog to start an order.
+        </p>
+        <button type="button" mat-raised-button color="primary" (click)="continueShopping()">
+          Browse Inventory
+        </button>
       </div>
     }
 
     <!-- Cart with Items -->
-    @if ((cartItemsCount$ | async) ?? 0 > 0) {
+    @if (((cartItemsCount$ | async) ?? 0) > 0) {
       <div class="cart-with-items">
-        <div class="cart-items-container">
-          <mat-card>
-            <mat-card-header>
-              <mat-card-title>Cart Items ({{ cartItemsCount$ | async }})</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-              <mat-list>
-                @for (item of cartItems$ | async; track item) {
-                  <mat-list-item class="cart-item">
-                    <div class="cart-item-content">
-                      @if (item.image) {
-                        <div class="cart-item-image">
-                          <img title="cart_item" [src]="item.image" [alt]="item.name" />
-                        </div>
-                      }
-                      <div class="cart-item-info">
-                        <h3>{{ item.name }}</h3>
-                        <p>{{ item.description }}</p>
-                      </div>
-                      <div class="cart-item-quantity">
-                        <button mat-icon-button color="primary" (click)="decrementQuantity(item)">
-                          <mat-icon>remove</mat-icon>
-                        </button>
-                        <span class="quantity">{{ item.quantity }}</span>
-                        <button mat-icon-button color="primary" (click)="incrementQuantity(item)">
-                          <mat-icon>add</mat-icon>
-                        </button>
-                      </div>
-                      <div class="cart-item-actions">
-                        <button mat-icon-button color="warn" (click)="removeItem(item._id)">
-                          <mat-icon>delete</mat-icon>
-                        </button>
-                      </div>
-                    </div>
-                    <mat-divider></mat-divider>
-                  </mat-list-item>
-                }
-              </mat-list>
-            </mat-card-content>
-            <mat-card-actions>
-              <button mat-stroked-button color="warn" (click)="clearCart()">
-                <mat-icon>remove_shopping_cart</mat-icon>
-                Clear Cart
-              </button>
-            </mat-card-actions>
-          </mat-card>
-        </div>
-        <div class="checkout-container">
-          <mat-card>
-            <mat-card-header>
-              <mat-card-title>Order Summary</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-              <div class="summary-item">
-                <span>Total Items:</span>
-                <span>{{ cartItemsCount$ | async }}</span>
+        <section class="oim-panel" aria-label="Cart line items">
+          <div class="oim-panel__head">
+            <h2>Cart Items ({{ cartItemsCount$ | async }})</h2>
+            <button type="button" mat-stroked-button (click)="clearCart()" class="clear-cart-btn">
+              <mat-icon aria-hidden="true">remove_shopping_cart</mat-icon>
+              <span>Clear Cart</span>
+            </button>
+          </div>
+
+          <ul class="cart-list">
+            @for (item of cartItems$ | async; track item._id) {
+              <li class="cart-item-row">
+                <div class="cart-item-lead">
+                  @if (item.image) {
+                    <img
+                      title="cart_item"
+                      [src]="item.image"
+                      alt=""
+                      width="48"
+                      height="48"
+                      class="cart-thumb"
+                    />
+                  }
+                  <div class="cart-item-info">
+                    <h3>{{ item.name }}</h3>
+                    <p>{{ item.description }}</p>
+                  </div>
+                </div>
+
+                <div class="cart-item-controls">
+                  <div class="qty-stepper">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      aria-label="Decrease quantity"
+                      (click)="decrementQuantity(item)"
+                    >
+                      <mat-icon aria-hidden="true">remove</mat-icon>
+                    </button>
+                    <span class="quantity measured">{{ item.quantity }}</span>
+                    <button
+                      type="button"
+                      mat-icon-button
+                      aria-label="Increase quantity"
+                      (click)="incrementQuantity(item)"
+                    >
+                      <mat-icon aria-hidden="true">add</mat-icon>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    mat-icon-button
+                    aria-label="Remove item"
+                    (click)="removeItem(item._id)"
+                    class="remove-btn"
+                  >
+                    <mat-icon aria-hidden="true">delete</mat-icon>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <aside class="oim-panel checkout-panel" aria-label="Order summary">
+          <div class="oim-panel__head">
+            <h2>Order Summary</h2>
+          </div>
+
+          <div class="oim-panel__body checkout-body">
+            <dl class="summary-list">
+              <div class="summary-row">
+                <dt>Total items</dt>
+                <dd class="measured">{{ cartItemsCount$ | async }}</dd>
               </div>
-              <div class="summary-item">
-                <span>Unique Items:</span>
-                <span>{{ cartTotal$ | async }}</span>
+              <div class="summary-row">
+                <dt>Unique items</dt>
+                <dd class="measured">{{ cartTotal$ | async }}</dd>
               </div>
-              <form [formGroup]="checkoutForm" class="checkout-form">
-                <mat-form-field appearance="outline" class="comments-field">
-                  <mat-label>Comments or Special Instructions</mat-label>
-                  <textarea
-                    matInput
-                    formControlName="comments"
-                    rows="4"
-                    placeholder="Add any special instructions for this order"
-                  ></textarea>
-                </mat-form-field>
-              </form>
-            </mat-card-content>
-            <mat-card-actions>
-              <button
-                mat-raised-button
-                color="primary"
-                [disabled]="isSubmitting"
-                (click)="onSubmitOrder()"
-                class="checkout-btn"
-                >
-                @if (isSubmitting) {
-                  <mat-spinner diameter="20"></mat-spinner>
-                }
-                @if (!isSubmitting) {
-                  <span>Submit Order</span>
-                }
-              </button>
-            </mat-card-actions>
-          </mat-card>
-        </div>
+            </dl>
+
+            <form [formGroup]="checkoutForm" class="checkout-form">
+              <mat-form-field appearance="outline" class="comments-field">
+                <mat-label>Comments or Special Instructions</mat-label>
+                <textarea
+                  matInput
+                  formControlName="comments"
+                  rows="4"
+                  placeholder="Add desk location or delivery notes…"
+                ></textarea>
+              </mat-form-field>
+            </form>
+
+            <button
+              type="button"
+              mat-raised-button
+              color="primary"
+              [disabled]="isSubmitting"
+              (click)="onSubmitOrder()"
+              class="checkout-btn"
+            >
+              @if (isSubmitting) {
+                <mat-spinner diameter="18"></mat-spinner>
+              } @else {
+                <span>Submit Order</span>
+              }
+            </button>
+          </div>
+        </aside>
       </div>
     }
   </div>

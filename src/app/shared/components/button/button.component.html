@@ -1,13 +1,15 @@
 @if (buttonStyle === 'mat-raised-button') {
   <button
+    type="button"
+    class="oim-btn"
     [ngClass]="CSSClass"
     mat-raised-button
     [color]="color"
     [disabled]="disabled"
     (click)="handleClick()"
-    >
+  >
     @if (icon) {
-      <mat-icon>{{ icon }}</mat-icon>
+      <mat-icon aria-hidden="true">{{ icon }}</mat-icon>
     }
     <span>{{ label }}</span>
   </button>
@@ -15,14 +17,16 @@
 
 @if (buttonStyle === 'mat-stroked-button') {
   <button
+    type="button"
+    class="oim-btn"
     [ngClass]="CSSClass"
     mat-stroked-button
     [color]="color"
     [disabled]="disabled"
     (click)="handleClick()"
-    >
+  >
     @if (icon) {
-      <mat-icon>{{ icon }}</mat-icon>
+      <mat-icon aria-hidden="true">{{ icon }}</mat-icon>
     }
     <span>{{ label }}</span>
   </button>
@@ -30,14 +34,16 @@
 
 @if (buttonStyle === 'mat-flat-button') {
   <button
+    type="button"
+    class="oim-btn"
     [ngClass]="CSSClass"
     mat-flat-button
     [color]="color"
     [disabled]="disabled"
     (click)="handleClick()"
-    >
+  >
     @if (icon) {
-      <mat-icon>{{ icon }}</mat-icon>
+      <mat-icon aria-hidden="true">{{ icon }}</mat-icon>
     }
     <span>{{ label }}</span>
   </button>
@@ -45,14 +51,16 @@
 
 @if (buttonStyle === 'mat-button') {
   <button
+    type="button"
+    class="oim-btn"
     [ngClass]="CSSClass"
     mat-button
     [color]="color"
     [disabled]="disabled"
     (click)="handleClick()"
-    >
+  >
     @if (icon) {
-      <mat-icon>{{ icon }}</mat-icon>
+      <mat-icon aria-hidden="true">{{ icon }}</mat-icon>
     }
     <span>{{ label }}</span>
   </button>
@@ -60,17 +68,15 @@
 
 @if (buttonStyle === 'mat-icon-button' && icon) {
   <button
+    type="button"
+    class="oim-icon-btn"
     [ngClass]="CSSClass"
     mat-icon-button
     [color]="color"
     [disabled]="disabled"
+    [attr.aria-label]="label || icon"
     (click)="handleClick()"
-    >
-    <mat-icon>{{ icon }}</mat-icon>
-    @if (label) {
-      <ng-content
-        ><span>{{ label }}</span></ng-content
-        >
-      }
-    </button>
-  }
+  >
+    <mat-icon aria-hidden="true">{{ icon }}</mat-icon>
+  </button>
+}

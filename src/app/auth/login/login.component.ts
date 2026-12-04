@@ -1,9 +1,11 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Observable } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { AuthService } from '../../core/services/auth/auth.service';
+import { ThemeMode, ThemeService } from '../../core/services/theme/theme.service';
 
 @Component({
   selector: 'app-login',
@@ -18,28 +20,35 @@ export class LoginComponent {
   isLoading = false;
   hidePassword = true;
   loginData: { message: string; status: boolean } = { message: '', status: false };
+  themeMode$: Observable<ThemeMode>;
 
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router,
     private snackBar: MatSnackBar,
+    private themeService: ThemeService,
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
     });
+    this.themeMode$ = this.themeService.mode$;
   }
 
-  // Getter methods for form controls (for easy access in template)
   get email() {
     return this.loginForm.get('email');
   }
+
   get password() {
     return this.loginForm.get('password');
   }
 
-  onSubmit() {
+  toggleTheme(): void {
+    this.themeService.toggleMode();
+  }
+
+  onSubmit(): void {
     if (this.loginForm.valid) {
       this.isLoading = true;
       this.authService.login(this.loginForm.value).subscribe({

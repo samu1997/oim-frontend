@@ -1,168 +1,191 @@
-<div class="profile-container">
-  <div class="profile-header">
-    <h1>My Profile</h1>
+<div class="oim-page profile-container">
+  <div class="oim-page-header">
+    <div class="oim-page-header__copy">
+      <h1>My Profile</h1>
+      <p>Manage your display name, department, and avatar for Office Inventory.</p>
+    </div>
   </div>
 
-  <!-- Loading Spinner -->
+  <!-- Loading Skeleton -->
   @if (isLoading) {
-    <div class="loading-container">
-      <mat-spinner></mat-spinner>
-      <p>Loading profile...</p>
+    <div class="oim-skeleton-panel" role="status" aria-label="Loading profile">
+      <div class="oim-skel-row">
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+      </div>
+      <div class="oim-skel-row">
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+      </div>
     </div>
   }
 
   @if (!isLoading) {
-    <div class="profile-content">
-      <mat-card class="profile-card">
-        <mat-card-content>
-          <div class="profile-layout">
-            <!-- Profile Image Section -->
-            <div class="profile-image-section">
-              <div class="profile-image-container">
+    <div class="profile-grid">
+      <section class="oim-panel profile-card" aria-label="Profile settings">
+        <div class="oim-panel__head">
+          <h2>Profile Details</h2>
+          <span
+            class="oim-chip"
+            [ngClass]="currentUser?.role === 'admin' ? 'oim-chip--admin' : 'oim-chip--employee'"
+          >
+            {{ $safeNavigationMigration(currentUser?.role) | titlecase }}
+          </span>
+        </div>
+
+        <div class="oim-panel__body profile-layout">
+          <!-- Avatar Section -->
+          <div class="profile-image-section">
+            <div class="profile-image-container">
+              @if (selectedAvatar) {
                 <div
                   class="profile-image"
-                  [style.background-image]="
-                    'url(' +
-                    (selectedAvatar ||
-                      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80') +
-                    ')'
-                  "
+                  [style.background-image]="'url(' + selectedAvatar + ')'"
                 ></div>
-                @if (isEditing) {
+              } @else {
+                <div class="profile-monogram measured" aria-hidden="true">
+                  {{ (currentUser?.name || 'OI').slice(0, 2) | uppercase }}
+                </div>
+              }
+
+              @if (isEditing) {
+                <button
+                  type="button"
+                  mat-stroked-button
+                  class="change-photo-btn"
+                  [matMenuTriggerFor]="avatarMenu"
+                >
+                  <mat-icon aria-hidden="true">photo_camera</mat-icon>
+                  <span>Change Avatar</span>
+                </button>
+              }
+
+              <mat-menu #avatarMenu="matMenu" class="avatar-menu">
+                <div class="avatar-menu-content">
+                  <p class="avatar-menu-title">Select an avatar</p>
+                  <div class="avatar-grid">
+                    @for (avatar of profileAvatars; track avatar) {
+                      <button
+                        type="button"
+                        class="avatar-option"
+                        [class.selected]="selectedAvatar === avatar"
+                        aria-label="Choose avatar"
+                        (click)="selectAvatar(avatar)"
+                      >
+                        <span
+                          class="avatar-preview"
+                          [style.background-image]="'url(' + avatar + ')'"
+                        ></span>
+                      </button>
+                    }
+                  </div>
+                </div>
+              </mat-menu>
+            </div>
+          </div>
+
+          <!-- Profile Form -->
+          <div class="profile-form-section">
+            <form [formGroup]="profileForm" (ngSubmit)="updateProfile()" class="profile-form">
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label>Name</mat-label>
+                <input
+                  matInput
+                  formControlName="name"
+                  [readonly]="!isEditing"
+                  placeholder="Enter your name"
+                />
+                @if (profileForm.get('name')?.hasError('required')) {
+                  <mat-error>Name is required</mat-error>
+                }
+                @if (profileForm.get('name')?.hasError('minlength')) {
+                  <mat-error>Name must be at least 2 characters</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email" readonly placeholder="Enter your email" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label>Department</mat-label>
+                <input
+                  matInput
+                  formControlName="department"
+                  [readonly]="!isEditing"
+                  placeholder="Enter your department"
+                />
+              </mat-form-field>
+
+              <div class="profile-actions">
+                @if (!isEditing) {
                   <button
-                    mat-mini-fab
+                    mat-raised-button
                     color="primary"
-                    class="change-photo-btn"
-                    [matMenuTriggerFor]="avatarMenu"
+                    type="button"
+                    (click)="toggleEditMode()"
                   >
-                    <mat-icon>photo_camera</mat-icon>
+                    <mat-icon aria-hidden="true">edit</mat-icon>
+                    <span>Edit Profile</span>
                   </button>
                 }
-                <mat-menu #avatarMenu="matMenu" class="avatar-menu">
-                  <div class="avatar-menu-content">
-                    <h3>Select an avatar</h3>
-                    <div class="avatar-grid">
-                      @for (avatar of profileAvatars; track avatar) {
-                        <div
-                          class="avatar-option"
-                          [class.selected]="selectedAvatar === avatar"
-                          (click)="selectAvatar(avatar)"
-                        >
-                          <div
-                            class="avatar-preview"
-                            [style.background-image]="'url(' + avatar + ')'"
-                          ></div>
-                        </div>
-                      }
-                    </div>
-                  </div>
-                </mat-menu>
+
+                @if (isEditing) {
+                  <button mat-stroked-button type="button" (click)="toggleEditMode()">
+                    Cancel
+                  </button>
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    type="submit"
+                    [disabled]="profileForm.invalid || isUpdating"
+                    class="save-profile-btn"
+                  >
+                    @if (isUpdating) {
+                      <mat-spinner diameter="18"></mat-spinner>
+                    } @else {
+                      <span>Save Changes</span>
+                    }
+                  </button>
+                }
               </div>
-              <div
-                class="role-badge"
-                [ngClass]="currentUser?.role === 'admin' ? 'role-admin' : 'role-employee'"
-              >
-                {{ $safeNavigationMigration(currentUser?.role) | titlecase }}
-              </div>
-            </div>
-            <!-- Profile Form Section -->
-            <div class="profile-form-section">
-              <form [formGroup]="profileForm" (ngSubmit)="updateProfile()">
-                <mat-form-field appearance="outline" class="form-field">
-                  <mat-label>Name</mat-label>
-                  <input
-                    matInput
-                    formControlName="name"
-                    [readonly]="!isEditing"
-                    placeholder="Enter your name"
-                  />
-                  @if (profileForm.get('name')?.hasError('required')) {
-                    <mat-error> Name is required </mat-error>
-                  }
-                  @if (profileForm.get('name')?.hasError('minlength')) {
-                    <mat-error> Name must be at least 2 characters </mat-error>
-                  }
-                </mat-form-field>
-                <mat-form-field appearance="outline" class="form-field">
-                  <mat-label>Email</mat-label>
-                  <input matInput formControlName="email" readonly placeholder="Enter your email" />
-                </mat-form-field>
-                <mat-form-field appearance="outline" class="form-field">
-                  <mat-label>Department</mat-label>
-                  <input
-                    matInput
-                    formControlName="department"
-                    [readonly]="!isEditing"
-                    placeholder="Enter your department"
-                  />
-                </mat-form-field>
-                <!-- Profile Actions -->
-                <div class="profile-actions">
-                  @if (!isEditing) {
-                    <button
-                      mat-raised-button
-                      color="primary"
-                      type="button"
-                      (click)="toggleEditMode()"
-                    >
-                      <mat-icon>edit</mat-icon>
-                      Edit Profile
-                    </button>
-                  }
-                  @if (isEditing) {
-                    <button mat-button type="button" (click)="toggleEditMode()">Cancel</button>
-                    <button
-                      mat-raised-button
-                      color="primary"
-                      type="submit"
-                      [disabled]="profileForm.invalid || isUpdating"
-                    >
-                      @if (isUpdating) {
-                        <mat-spinner diameter="20"></mat-spinner>
-                      }
-                      @if (!isUpdating) {
-                        <span>Save Changes</span>
-                      }
-                    </button>
-                  }
-                </div>
-              </form>
-            </div>
+            </form>
           </div>
-        </mat-card-content>
-      </mat-card>
-      <mat-card class="account-info-card">
-        <mat-card-header>
-          <mat-card-title>Account Information</mat-card-title>
-        </mat-card-header>
-        <mat-divider></mat-divider>
-        <mat-card-content>
-          <div class="account-info-grid">
-            <div class="info-item">
-              <span class="label">Member Since</span>
-              <span class="value">{{
-                $safeNavigationMigration(currentUser?.createdAt) | date: 'mediumDate'
-              }}</span>
+        </div>
+      </section>
+
+      <section class="oim-panel account-info-card" aria-label="Account metadata">
+        <div class="oim-panel__head">
+          <h2>Account Information</h2>
+        </div>
+        <div class="oim-panel__body">
+          <dl class="oim-dl account-dl">
+            <div>
+              <dt>Member Since</dt>
+              <dd class="measured">
+                {{ $safeNavigationMigration(currentUser?.createdAt) | date: 'mediumDate' }}
+              </dd>
             </div>
-            <div class="info-item">
-              <span class="label">Last Updated</span>
-              <span class="value">{{
-                $safeNavigationMigration(currentUser?.updatedAt) | date: 'mediumDate'
-              }}</span>
+            <div>
+              <dt>Last Updated</dt>
+              <dd class="measured">
+                {{ $safeNavigationMigration(currentUser?.updatedAt) | date: 'mediumDate' }}
+              </dd>
             </div>
-            <div class="info-item">
-              <span class="label">Role</span>
-              <span class="value">{{
-                $safeNavigationMigration(currentUser?.role) | titlecase
-              }}</span>
+            <div>
+              <dt>Role</dt>
+              <dd>{{ $safeNavigationMigration(currentUser?.role) | titlecase }}</dd>
             </div>
-            <div class="info-item">
-              <span class="label">Department</span>
-              <span class="value">{{ currentUser?.department || 'Not specified' }}</span>
+            <div>
+              <dt>Department</dt>
+              <dd>{{ currentUser?.department || 'Not specified' }}</dd>
             </div>
-          </div>
-        </mat-card-content>
-      </mat-card>
+          </dl>
+        </div>
+      </section>
     </div>
   }
 </div>
