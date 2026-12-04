@@ -25,7 +25,7 @@ export class DashboardComponent {
     rejected: 0,
     delivered: 0,
   };
-  isLoading = true;
+  isLoading = false;
   currentUser: User | null = null;
   isAdmin = false;
   totalOrdersCount = 0;
@@ -54,7 +54,7 @@ export class DashboardComponent {
 
     this.authService.currentUser$.subscribe(user => {
       this.currentUser = user;
-      this.isAdmin = user?.role === 'admin';
+      this.isAdmin = user?.role === 'admin' || user?.role === 'superAdmin';
       this.loadDashboardData();
     });
   }

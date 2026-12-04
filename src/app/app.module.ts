@@ -1,4 +1,4 @@
-import { NgModule, isDevMode } from '@angular/core';
+import { NgModule, isDevMode, provideZoneChangeDetection } from '@angular/core';
 import {
   BrowserModule,
   provideClientHydration,
@@ -34,6 +34,7 @@ import { inventoryReducer } from './core/redux/reducers/inventory.reducer';
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: !isDevMode() }),
   ],
   providers: [
+    provideZoneChangeDetection({ eventCoalescing: true }),
     provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
     provideHttpClient(withInterceptors([jwtInterceptor])),
   ],

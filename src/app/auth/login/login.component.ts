@@ -47,7 +47,7 @@ export class LoginComponent {
           if (data.status) {
             this.loginData = { message: '', status: true };
             this.authService.storeToken(data.token);
-            this.router.navigate(['/dashborad']);
+            this.router.navigate(['/dashboard']);
           }
           this.isLoading = false;
           this.loginData = data;

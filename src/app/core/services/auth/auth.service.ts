@@ -46,9 +46,16 @@ export class AuthService {
     if (!token) {
       return true; // Consider token expired if it doesn't exist
     }
-    const decodedToken: any = jwtDecode(token);
-    const expiryTime = decodedToken.exp * 1000; // Convert to milliseconds
-    return expiryTime < Date.now();
+    try {
+      const decodedToken: { exp?: number } = jwtDecode(token);
+      if (!decodedToken.exp) {
+        return false;
+      }
+      const expiryTime = decodedToken.exp * 1000; // Convert to milliseconds
+      return expiryTime < Date.now();
+    } catch {
+      return true;
+    }
   }
 
   login(data: { email: string; password: string }): Observable<any> {
@@ -88,7 +95,15 @@ export class AuthService {
 
     if (token && expiresAt && new Date().getTime() < +expiresAt) {
       // Token is still valid
-      this.currentUserSubject.next(user ? JSON.parse(user) : null);
+      let parsedUser: User | null = null;
+      if (user && user !== 'undefined') {
+        try {
+          parsedUser = JSON.parse(user);
+        } catch {
+          parsedUser = null;
+        }
+      }
+      this.currentUserSubject.next(parsedUser);
       this.isAuthenticatedSubject.next(true);
     } else if (token) {
       // Token has expired
