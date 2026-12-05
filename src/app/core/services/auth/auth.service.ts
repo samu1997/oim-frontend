@@ -84,8 +84,15 @@ export class AuthService {
 
     this.currentUserSubject.next(null);
     this.isAuthenticatedSubject.next(false);
-    this.router.navigate(['/auth/login']);
     this.snackBar.open('You have been logged out', 'Close', { duration: 3000 });
+    this.router
+      .navigate(['/auth/login'], { replaceUrl: true })
+      .then(navigated => {
+        if (!navigated) {
+          window.location.assign('/auth/login');
+        }
+      })
+      .catch(() => window.location.assign('/auth/login'));
   }
 
   checkAuthStatus(): void {
