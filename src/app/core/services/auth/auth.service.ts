@@ -41,33 +41,40 @@ export class AuthService {
     this.localStorageService.removeCustomToken('token');
   }
 
-  isTokenExpired(): boolean {
-    const token = this.getToken();
+  isTokenExpired(tokenOverride?: string | null): boolean {
+    const token = tokenOverride !== undefined ? tokenOverride : this.getToken();
     if (!token) {
       return true; // Consider token expired if it doesn't exist
     }
     try {
-      const decodedToken: { exp?: number } = jwtDecode(token);
-      if (!decodedToken.exp) {
-        return false;
+      const decodedToken = jwtDecode<{ exp?: unknown }>(token);
+      if (
+        typeof decodedToken.exp !== 'number' ||
+        !Number.isFinite(decodedToken.exp) ||
+        decodedToken.exp <= 0
+      ) {
+        return true;
       }
       const expiryTime = decodedToken.exp * 1000; // Convert to milliseconds
-      return expiryTime < Date.now();
+      return expiryTime <= Date.now();
     } catch {
       return true;
     }
   }
 
-  login(data: { email: string; password: string }): Observable<any> {
+  login(data: { email: string; password: string }): Observable<{ token: string; user: User }> {
     return this.http.post<{ token: string; user: User }>(`${this.apiUrl}/login`, data).pipe(
       tap(response => {
+        if (!response?.token || !response?.user) {
+          throw new Error('Invalid login response');
+        }
         this.setSession(response);
         this.currentUserSubject.next(response.user);
         this.isAuthenticatedSubject.next(true);
         this.snackBar.open('Login successful', 'Close', { duration: 3000 });
       }),
       catchError(error => {
-        this.snackBar.open(error.error.message || 'Login failed', 'Close', { duration: 3000 });
+        this.snackBar.open(error?.error?.message || 'Login failed', 'Close', { duration: 3000 });
         return throwError(() => error);
       }),
     );
@@ -97,23 +104,30 @@ export class AuthService {
 
   checkAuthStatus(): void {
     const token = this.localStorageService.getCustomToken('token');
-    const expiresAt = this.localStorageService.getCustomToken('expiresAt');
     const user = this.localStorageService.getCustomToken('user');
 
-    if (token && expiresAt && new Date().getTime() < +expiresAt) {
-      // Token is still valid
+    if (token && !this.isTokenExpired(token)) {
       let parsedUser: User | null = null;
       if (user && user !== 'undefined') {
         try {
-          parsedUser = JSON.parse(user);
+          const candidate: unknown = JSON.parse(user);
+          if (this.isValidUser(candidate)) {
+            parsedUser = candidate;
+          }
         } catch {
           parsedUser = null;
         }
       }
-      this.currentUserSubject.next(parsedUser);
-      this.isAuthenticatedSubject.next(true);
+
+      if (parsedUser) {
+        this.currentUserSubject.next(parsedUser);
+        this.isAuthenticatedSubject.next(true);
+        return;
+      }
+
+      this.logout();
     } else if (token) {
-      // Token has expired
+      // Token has expired or is invalid
       this.logout();
     }
   }
@@ -128,9 +142,26 @@ export class AuthService {
     return this.currentUser?.role === 'admin' || this.currentUser?.role === 'superAdmin';
   }
 
+  private isValidUser(value: unknown): value is User {
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      typeof (value as User)._id === 'string' &&
+      typeof (value as User).email === 'string' &&
+      typeof (value as User).role === 'string'
+    );
+  }
+
   private setSession(authResult: { token: string; user: User }): void {
-    // Set token expiration to 24 hours from now
-    const expiresAt = new Date().getTime() + 24 * 60 * 60 * 1000;
+    let expiresAt = Date.now();
+    try {
+      const decoded = jwtDecode<{ exp?: unknown }>(authResult.token);
+      if (typeof decoded.exp === 'number' && Number.isFinite(decoded.exp) && decoded.exp > 0) {
+        expiresAt = decoded.exp * 1000;
+      }
+    } catch {
+      expiresAt = Date.now();
+    }
 
     this.localStorageService.setCustomToken('token', authResult.token);
     this.localStorageService.setCustomToken('user', JSON.stringify(authResult.user));

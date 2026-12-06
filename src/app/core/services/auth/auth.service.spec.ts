@@ -1,8 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 
+import { environment } from '../../../../environments/environments';
+import { User } from '../../models/user.model';
 import { AuthService } from './auth.service';
 
 function createJwt(payload: Record<string, unknown>): string {
@@ -11,8 +14,20 @@ function createJwt(payload: Record<string, unknown>): string {
   return `${header}.${body}.signature`;
 }
 
+function createMockUser(): User {
+  return {
+    _id: 'user-1',
+    name: 'Test User',
+    email: 'test@example.com',
+    role: 'employee',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+  };
+}
+
 describe('AuthService', () => {
   let service: AuthService;
+  let httpMock: HttpTestingController;
 
   beforeEach(() => {
     localStorage.clear();
@@ -20,9 +35,12 @@ describe('AuthService', () => {
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     service = TestBed.inject(AuthService);
+    httpMock = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
+    httpMock.verify();
+    vi.restoreAllMocks();
     localStorage.clear();
   });
 
@@ -53,5 +71,107 @@ describe('AuthService', () => {
 
     expect(() => service.isTokenExpired()).not.toThrow();
     expect(service.isTokenExpired()).toBe(true);
+  });
+
+  describe('AuthService token expiration & session', () => {
+    it('treats token without exp claim as expired', () => {
+      service.storeToken(createJwt({ sub: 'user-1' }));
+
+      expect(service.isTokenExpired()).toBe(true);
+    });
+
+    it('treats token with exp=0 or non-numeric exp as expired', () => {
+      service.storeToken(createJwt({ exp: 0 }));
+      expect(service.isTokenExpired()).toBe(true);
+
+      service.storeToken(createJwt({ exp: '9999999999' }));
+      expect(service.isTokenExpired()).toBe(true);
+
+      service.storeToken(createJwt({ exp: -100 }));
+      expect(service.isTokenExpired()).toBe(true);
+    });
+
+    it('supports tokenOverride in isTokenExpired()', () => {
+      const futureExp = Math.floor(Date.now() / 1000) + 3600;
+      const pastExp = Math.floor(Date.now() / 1000) - 3600;
+
+      expect(service.isTokenExpired(createJwt({ exp: futureExp }))).toBe(false);
+      expect(service.isTokenExpired(createJwt({ exp: pastExp }))).toBe(true);
+      expect(service.isTokenExpired(null)).toBe(true);
+    });
+
+    it('logs out in checkAuthStatus when stored JWT exp is expired even if expiresAt is future', () => {
+      const pastExp = Math.floor(Date.now() / 1000) - 60;
+      const futureExpiresAt = Date.now() + 24 * 60 * 60 * 1000;
+      service.localStorageService.setCustomToken('token', createJwt({ exp: pastExp }));
+      service.localStorageService.setCustomToken('expiresAt', futureExpiresAt.toString());
+      service.localStorageService.setCustomToken('user', JSON.stringify(createMockUser()));
+
+      const logoutSpy = vi.spyOn(service, 'logout').mockImplementation(() => {});
+
+      service.checkAuthStatus();
+
+      expect(logoutSpy).toHaveBeenCalledTimes(1);
+      expect(service.currentUser).toBeNull();
+    });
+
+    it('logs out in checkAuthStatus when stored user is invalid or missing', () => {
+      const futureExp = Math.floor(Date.now() / 1000) + 3600;
+      service.localStorageService.setCustomToken('token', createJwt({ exp: futureExp }));
+      service.localStorageService.setCustomToken('user', 'not-valid-json');
+
+      const logoutSpy = vi.spyOn(service, 'logout').mockImplementation(() => {});
+
+      service.checkAuthStatus();
+
+      expect(logoutSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('hydrates session in checkAuthStatus when token and user are valid', () => {
+      const futureExp = Math.floor(Date.now() / 1000) + 3600;
+      const mockUser = createMockUser();
+      service.localStorageService.setCustomToken('token', createJwt({ exp: futureExp }));
+      service.localStorageService.setCustomToken('user', JSON.stringify(mockUser));
+
+      const logoutSpy = vi.spyOn(service, 'logout').mockImplementation(() => {});
+
+      service.checkAuthStatus();
+
+      expect(logoutSpy).not.toHaveBeenCalled();
+      expect(service.currentUser?._id).toBe(mockUser._id);
+      expect(service.currentUser?.role).toBe('employee');
+    });
+
+    it('rejects malformed response in login() without calling setSession', () => {
+      let receivedError: unknown;
+      service.login({ email: 'test@example.com', password: 'secret' }).subscribe({
+        error: err => {
+          receivedError = err;
+        },
+      });
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/auth/login`);
+      req.flush({});
+
+      expect(receivedError).toBeTruthy();
+      expect(service.getToken()).toBeNull();
+      expect(service.currentUser).toBeNull();
+    });
+
+    it('derives expiresAt from JWT exp * 1000 on login instead of hardcoded 24h', () => {
+      const futureExp = Math.floor(Date.now() / 1000) + 1800; // 30 minutes
+      const token = createJwt({ exp: futureExp });
+      const user = createMockUser();
+
+      service.login({ email: 'test@example.com', password: 'secret' }).subscribe();
+
+      const req = httpMock.expectOne(`${environment.apiUrl}/auth/login`);
+      req.flush({ token, user });
+
+      expect(service.getToken()).toBe(token);
+      expect(service.localStorageService.getCustomToken('expiresAt')).toBe(
+        (futureExp * 1000).toString(),
+      );
+    });
   });
 });
