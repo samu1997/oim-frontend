@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Inject, Injectable, OnDestroy, PLATFORM_ID } from '@angular/core';
 
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, catchError, Observable, tap, throwError } from 'rxjs';
@@ -14,7 +15,7 @@ import { environment } from '../../../../environments/environments';
 @Injectable({
   providedIn: 'root',
 })
-export class AuthService {
+export class AuthService implements OnDestroy {
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   private isAuthenticatedSubject = new BehaviorSubject<boolean>(false);
 
@@ -23,13 +24,35 @@ export class AuthService {
   isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
 
   private readonly apiUrl = `${environment.apiUrl}/auth`;
+  private readonly storageListener = (event: StorageEvent): void => {
+    if (event.key === null || (event.key === 'token' && event.newValue === null)) {
+      this.currentUserSubject.next(null);
+      this.isAuthenticatedSubject.next(false);
+      return;
+    }
+
+    if (event.key === 'token' || event.key === 'user' || event.key === 'expiresAt') {
+      this.checkAuthStatus();
+    }
+  };
 
   constructor(
     private readonly http: HttpClient,
     private router: Router,
     private snackBar: MatSnackBar,
     public localStorageService: localStorageService,
-  ) {}
+    @Inject(PLATFORM_ID) private readonly platformId: object,
+  ) {
+    if (isPlatformBrowser(this.platformId)) {
+      window.addEventListener('storage', this.storageListener);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      window.removeEventListener('storage', this.storageListener);
+    }
+  }
 
   storeToken(token: string): void {
     this.localStorageService.setCustomToken('token', token);

@@ -174,4 +174,59 @@ describe('AuthService', () => {
       );
     });
   });
+
+  describe('cross-tab storage synchronization', () => {
+    it('resets auth subjects without calling logout() when token is removed in another tab', () => {
+      const futureExp = Math.floor(Date.now() / 1000) + 3600;
+      const mockUser = createMockUser();
+      service.localStorageService.setCustomToken('token', createJwt({ exp: futureExp }));
+      service.localStorageService.setCustomToken('user', JSON.stringify(mockUser));
+      service.checkAuthStatus();
+
+      expect(service.currentUser?._id).toBe(mockUser._id);
+
+      let isAuthenticated = true;
+      const sub = service.isAuthenticated$.subscribe(val => {
+        isAuthenticated = val;
+      });
+
+      const logoutSpy = vi.spyOn(service, 'logout');
+      const removeSpy = vi.spyOn(service.localStorageService, 'removeCustomToken');
+
+      localStorage.removeItem('token');
+      window.dispatchEvent(new StorageEvent('storage', { key: 'token', newValue: null }));
+
+      expect(service.currentUser).toBeNull();
+      expect(isAuthenticated).toBe(false);
+      expect(logoutSpy).not.toHaveBeenCalled();
+      expect(removeSpy).not.toHaveBeenCalled();
+      sub.unsubscribe();
+    });
+
+    it('calls checkAuthStatus() when token changes in another tab', () => {
+      const futureExp = Math.floor(Date.now() / 1000) + 3600;
+      const newToken = createJwt({ exp: futureExp, sub: 'user-2' });
+      const newUser = { ...createMockUser(), _id: 'user-2', email: 'two@example.com' };
+
+      service.localStorageService.setCustomToken('token', newToken);
+      service.localStorageService.setCustomToken('user', JSON.stringify(newUser));
+
+      const checkSpy = vi.spyOn(service, 'checkAuthStatus');
+
+      window.dispatchEvent(new StorageEvent('storage', { key: 'token', newValue: newToken }));
+
+      expect(checkSpy).toHaveBeenCalledTimes(1);
+      expect(service.currentUser?._id).toBe('user-2');
+    });
+
+    it('calls checkAuthStatus() when user or expiresAt changes in another tab', () => {
+      const checkSpy = vi.spyOn(service, 'checkAuthStatus').mockImplementation(() => {});
+
+      window.dispatchEvent(new StorageEvent('storage', { key: 'user', newValue: '{}' }));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'expiresAt', newValue: '12345' }));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'unrelated', newValue: 'abc' }));
+
+      expect(checkSpy).toHaveBeenCalledTimes(2);
+    });
+  });
 });
