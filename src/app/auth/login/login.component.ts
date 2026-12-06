@@ -52,23 +52,19 @@ export class LoginComponent {
     if (this.loginForm.valid) {
       this.isLoading = true;
       this.authService.login(this.loginForm.value).subscribe({
-        next: data => {
-          if (data.status) {
-            this.loginData = { message: '', status: true };
-            this.authService.storeToken(data.token);
-            this.router.navigate(['/dashboard']);
-          }
+        next: () => {
+          this.loginData = { message: '', status: true };
           this.isLoading = false;
-          this.loginData = data;
+          this.router.navigate(['/dashboard']);
         },
         error: error => {
           this.isLoading = false;
-          this.loginData = error.error;
-          this.snackBar.open(
-            error.error?.message || 'Login failed. Please check your credentials.',
-            'Close',
-            { duration: 5000 },
-          );
+          const message =
+            error?.error?.message ||
+            error?.message ||
+            'Login failed. Please check your credentials.';
+          this.loginData = { message, status: false };
+          this.snackBar.open(message, 'Close', { duration: 5000 });
         },
       });
     }

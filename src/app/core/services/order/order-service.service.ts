@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
@@ -6,6 +7,7 @@ import { tap } from 'rxjs/operators';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { Order, OrderFilter, CartItem } from '../../models/order.model';
+import { AuthService } from '../auth/auth.service';
 import { localStorageService } from '../common/localstorage';
 import { environment } from '../../../../environments/environments';
 
@@ -14,6 +16,7 @@ import { environment } from '../../../../environments/environments';
 })
 export class OrderService {
   private ordersUrl = `${environment.apiUrl}/orders`;
+  private currentUserId: string | null = null;
 
   // Cart management
   private cartItemsSubject = new BehaviorSubject<CartItem[]>([]);
@@ -23,12 +26,20 @@ export class OrderService {
     private http: HttpClient,
     private snackBar: MatSnackBar,
     public localStorageService: localStorageService,
+    private authService: AuthService,
   ) {
-    // Initialize cart items from localStorage if available
-    const savedCart = this.localStorageService.getCustomToken('cart');
-    if (savedCart) {
-      this.cartItemsSubject.next(JSON.parse(savedCart));
-    }
+    this.authService.currentUser$.pipe(takeUntilDestroyed()).subscribe(user => {
+      if (user?._id) {
+        this.currentUserId = user._id;
+        this.localStorageService.removeCustomToken('cart');
+        const savedCart = this.localStorageService.getCustomToken(
+          this.getCartStorageKey(user._id)!,
+        );
+        this.cartItemsSubject.next(this.safeParseCart(savedCart));
+      } else {
+        this.resetInMemoryCart();
+      }
+    });
   }
 
   // Cart methods
@@ -76,8 +87,22 @@ export class OrderService {
 
   clearCart(): void {
     this.cartItemsSubject.next([]);
+    const key = this.getCartStorageKey();
+    if (key) {
+      this.localStorageService.removeCustomToken(key);
+    }
     this.localStorageService.removeCustomToken('cart');
     this.snackBar.open('Cart cleared', 'Close', { duration: 2000 });
+  }
+
+  resetInMemoryCart(): void {
+    const key = this.getCartStorageKey();
+    if (key) {
+      this.localStorageService.removeCustomToken(key);
+    }
+    this.localStorageService.removeCustomToken('cart');
+    this.currentUserId = null;
+    this.cartItemsSubject.next([]);
   }
 
   // Order methods
@@ -150,7 +175,26 @@ export class OrderService {
     );
   }
 
+  private getCartStorageKey(userId: string | null = this.currentUserId): string | null {
+    return userId ? `cart:${userId}` : null;
+  }
+
+  private safeParseCart(raw: string | null): CartItem[] {
+    if (!raw) {
+      return [];
+    }
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as CartItem[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
   private saveCartToLocalStorage(): void {
-    this.localStorageService.setCustomToken('cart', JSON.stringify(this.cartItemsSubject.value));
+    const key = this.getCartStorageKey();
+    if (key) {
+      this.localStorageService.setCustomToken(key, JSON.stringify(this.cartItemsSubject.value));
+    }
   }
 }
