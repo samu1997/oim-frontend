@@ -1,179 +1,84 @@
 # AGENTS.md - Agentic Coding Guidelines
 
-This document provides guidelines for agents working in the oim-frontend repository.
+Guidelines for coding agents working in `oim-frontend`.
 
 ## Project Overview
 
-- **Framework**: Angular 21 with Angular Material
-- **State Management**: NgRx (Store, Effects, DevTools)
-- **Testing**: Karma + Jasmine
-- **Formatting**: Prettier
-- **TypeScript**: Strict mode enabled
+- **Framework:** Angular 22 (`^22.3.2`) with Angular Material (`^22.3.2`)
+- **State Management:** NgRx 22 (`Store`, `Effects`, `StoreDevtools`)
+- **Rendering:** Angular SSR with Express 5 (`src/server.ts`, `RenderMode.Client` in `src/app/app.routes.server.ts`)
+- **Testing:** Vitest 5 + `jsdom` via `@angular/build:unit-test`
+- **Formatting:** Prettier 3 (`.prettierrc`)
+- **TypeScript:** TypeScript 6 with strict compiler and template checks enabled (`tsconfig.json`)
 
-## Build Commands
+## Commands
 
 ```bash
-# Development
-npm start              # Start dev server (ng serve)
-npm run watch          # Build with watch mode (development)
+# Development & SSR
+npm start                                           # Dev server (ng serve)
+npm run watch                                       # Development build in watch mode
+npm run build                                       # Production build (ng build)
+npm run serve:ssr:oim-frontend                      # Run built Express SSR server
 
-# Production
-npm run build          # Production build (ng build)
+# Testing (Vitest + jsdom)
+npm test                                            # Run unit tests (watch mode)
+ng test --watch=false                               # Run full test suite once
+ng test --include="**/filename.spec.ts" --watch=false
 
-# Testing
-npm test               # Run all tests (Karma)
-ng test --watch        # Run tests in watch mode
-ng test --include="**/filename.spec.ts"  # Run single test file
-ng test --include="**/user.service.spec.ts" --watch=false  # Run single test non-watch
-
-# Formatting
-npm run prettier:fix   # Format all code (ts, js, json, css, html, scss)
+# Formatting (run Prettier after every change)
+npm run prettier:fix                                # Formats src/**/*.{ts,js,json,css,html,scss}
+npx prettier --write AGENTS.md                      # Formats root/Markdown files (not covered by prettier:fix)
 ```
 
-## Code Style Guidelines
+## Architecture & Code Style
 
-### General Rules
+- **TypeScript:** Keep all strict checks passing (`strict`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`) along with Angular `strictTemplates`, `strictInjectionParameters`, and `strictInputAccessModifiers`. Prefer explicit parameter and return types, `interface` for object shapes, and `type` for unions/primitives.
+- **Formatting (Prettier):** Single quotes, semicolons, 2-space indentation, trailing commas (`all`), print width 100, and `arrowParens: 'avoid'`. Run Prettier after every edit.
+- **Module-Based Angular:** Components, directives, and pipes use `standalone: false` (configured in `angular.json`). Use the `app-` component selector prefix, singular `styleUrl`, and `ChangeDetectionStrategy.Eager` where declared.
+- **Functional Primitives:** Implement route guards as `CanActivateFn` / `CanMatchFn` and HTTP interceptors as `HttpInterceptorFn`.
+- **Naming:** `kebab-case` filenames (`list-inventory.component.ts`, `user.service.ts`), `PascalCase` classes and interfaces (without an `I` prefix), and `SCREAMING_SNAKE_CASE` constants.
+- **Import Order:** Angular packages (`@angular/*`), then third-party (`@ngrx/*`, `rxjs`, `jwt-decode`), then internal imports.
+- **Services & State:** Place singleton services (`providedIn: 'root'`) under `src/app/core/services/`. Keep NgRx actions (`[Feature] ActionName`), reducers, effects, and memoized selectors in `src/app/core/redux/`.
+- **Templates:** Use Angular Material components, the `async` pipe for subscriptions, and modern `@if` / `@for` control flow.
 
-- Use **strict TypeScript** (strict mode enabled in tsconfig.json)
-- Enable all strict compiler options: `strict`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`
-- Use Angular Material components when possible
-- Components use **module-based** architecture (standalone: false)
+## UI & Design System
 
-### Formatting (Prettier)
+Read `design.md` before changing layouts, colors, typography, motion, or theme behavior.
 
-- **Single quotes** for all strings
-- **Semicolons** required
-- **Tab width**: 2 spaces
-- **Trailing commas**: all
-- **Print width**: 100 characters
-- **Arrow functions**: avoid parentheses around single parameters
+- **Themes:** Console Graphite (dark default) and Console Paper (light), toggled by `ThemeService` (`src/app/core/services/theme/theme.service.ts`) via `data-mode` and `localStorage['oim-mode']`.
+- **Stylesheets:** OKLCH design tokens live in `src/styles/tokens.css`, base/pattern rules in `src/styles/base.css` and `src/styles/patterns.scss`, and the Angular Material M3 bridge in `src/styles/material-bridge.scss`.
 
-### TypeScript Conventions
+## Error Handling
 
-```typescript
-// Use explicit types for function parameters and return types
-function getUser(id: string): User {
-  return this.users.find(u => u.id === id);
-}
+- `AppModule` registers `jwtInterceptor` and `errorHandlingInterceptor` (`src/app/core/interceptor/error-handling/error-handling.interceptor.ts`) via `provideHttpClient(withInterceptors(...))`.
+- Use `extractHttpErrorMessage()` to derive user-facing messages from `error.error.message` only (never `error.error.error` or stack traces). `errorHandlingInterceptor` automatically surfaces `413` (`Payload too large (max 100KB)`) and `429` (`Too many requests`) via `MatSnackBar`.
 
-// Use interface for object shapes
-interface User {
-  id: string;
-  name: string;
-  email: string;
-}
+## Testing
 
-// Use type for unions, intersections, primitives
-type UserRole = 'admin' | 'user' | 'guest';
-```
-
-### Naming Conventions
-
-- **Files**: kebab-case (e.g., `user.service.ts`, `list-inventory.component.ts`)
-- **Classes**: PascalCase (e.g., `UserService`, `DashboardComponent`)
-- **Interfaces**: PascalCase with optional "I" prefix discouraged
-- **Constants**: SCREAMING_SNAKE_CASE
-- **Component selector**: kebab-case with `app-` prefix (configured as `app`)
-
-### Angular Patterns
-
-#### Services
-
-- Place in `core/services/` or feature-specific directories
-- Use providedIn: 'root' for singleton services
-- Name: `[feature].service.ts`
-
-#### Components
-
-- Use standalone: false (module-based)
-- Feature components in feature directories
-- Shared components in `shared/components/`
-- Name: `[feature].component.ts`
-
-#### NgRx
-
-- Actions: `[Feature] ActionName`
-- Reducers: Feature state management
-- Effects: Handle side effects
-- Selectors: Memoized state selectors
-
-### Import Order
-
-```typescript
-// 1. Angular core
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-
-// 2. Third-party
-import { Store } from '@ngrx/store';
-import { MatButtonModule } from '@angular/material/button';
-
-// 3. Internal - absolute imports
-import { UserService } from 'src/app/core/services/user/user.service';
-
-// 4. Internal - relative imports
-import { User } from '../../models/user.model';
-```
-
-### Error Handling
-
-- Use Angular's ErrorHandler for global error handling
-- Use HTTP interceptors for API error handling (already configured in `core/interceptor/`)
-- Handle errors in services and display user-friendly messages via NotificationService
-
-### Template Guidelines
-
-- Use Angular Material components when available
-- Use async pipe for observable subscriptions
-- Use *ngIf and *ngFor with modern @if and @for syntax where appropriate
-
-### Testing
-
-- Unit tests: `*.spec.ts` files alongside components/services
-- Use Jasmine for test assertions
-- Run single test with `--include` flag
-- Follow AAA pattern: Arrange, Act, Assert
-
-### Component Structure
-
-```typescript
-@Component({
-  selector: 'app-feature',
-  templateUrl: './feature.component.html',
-  styleUrls: ['./feature.component.scss'],
-  providers: [], // Add component-level providers if needed
-})
-export class FeatureComponent implements OnInit {
-  // Inject dependencies via constructor
-  constructor(private service: Service) {}
-
-  ngOnInit(): void {
-    // Initialize component
-  }
-}
-```
+- Unit tests use **Vitest 5** with `jsdom` (`vi.fn()`, `vi.mock()`, `HttpTestingController`, `provideHttpClientTesting()`).
+- Place `*.spec.ts` files alongside their source files and structure tests using Arrange, Act, Assert (AAA).
+- Verify targeted specs with `ng test --include="**/file.spec.ts" --watch=false` and run the full suite (`ng test --watch=false`) before completing code changes.
 
 ## Project Structure
 
-```
-src/
-├── app/
-│   ├── admin/           # Admin module
-│   ├── auth/            # Authentication (login, signup, forget-password)
-│   ├── core/            # Core services, guards, interceptors
-│   │   ├── services/
-│   │   ├── guards/
-│   │   └── interceptor/
-│   ├── dashboard/       # Main dashboard module
-│   ├── inventory/       # Inventory management
-│   ├── shared/          # Shared components, pipes, directives
-│   └── user/            # User module
-├── assets/              # Static assets
-├── environments/        # Environment configs
-└── styles.scss          # Global styles
+```text
+├── design.md                # Locked design system (Console Graphite / Paper)
+├── public/                  # Static public assets
+└── src/
+    ├── environments/        # environments.ts (dev) & environments.prod.ts (prod)
+    ├── styles/              # tokens.css, base.css, material-bridge.scss, patterns.scss
+    ├── server.ts            # Express 5 SSR server & security headers middleware
+    └── app/
+        ├── admin/           # Admin orders and user role management
+        ├── auth/            # Login, activation/password reset, signup
+        ├── core/            # guards/, interceptor/, models/, redux/, services/
+        ├── dashboard/       # Dashboard, cart, and user order history
+        ├── inventory/       # Inventory listing and admin item creation
+        ├── shared/          # Shared components, navigation, footer
+        └── user/            # User profile management
 ```
 
 ## Budget Limits
 
-- Initial bundle: 500kB warning, 1MB error
-- Component styles: 4kB warning, 8kB error
+- **Initial bundle:** `1MB` warning, `1.5MB` error (`angular.json`)
+- **Component styles:** `4kB` warning, `8kB` error (`angular.json`)
