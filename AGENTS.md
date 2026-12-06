@@ -59,6 +59,46 @@ Read `design.md` before changing layouts, colors, typography, motion, or theme b
 - Place `*.spec.ts` files alongside their source files and structure tests using Arrange, Act, Assert (AAA).
 - Verify targeted specs with `ng test --include="**/file.spec.ts" --watch=false` and run the full suite (`ng test --watch=false`) before completing code changes.
 
+## Security Guidelines
+
+These invariants come from security audit `run-1` and subsequent remediations. Treat client-side guards and validation as UX and defense-in-depth only; the backend API must independently enforce RBAC, JWT verification/revocation, and activation-token claim binding.
+
+### Build & Environment
+
+- Keep `angular.json` `fileReplacements` mapped to the plural path `src/environments/environments.ts` -> `src/environments/environments.prod.ts`.
+- Configure `src/environments/environments.prod.ts` with an HTTPS `apiUrl` (never `http://localhost:4201`) and confirm `npm run build` emits `production:!0` without localhost URLs.
+
+### Route Authorization & SSR Safety
+
+- Gate privileged routes (`/admin`, `/inventory/add`) with `authenticatedGuard` and `roleGuard`, and attach `canMatch: [roleMatchGuard]` on lazy admin routes with explicit `data: { roles: ['admin', 'superAdmin'] }` (`src/app/core/guards/role/role.guard.ts`).
+- Guard all route guards and browser-only APIs (`localStorage`, `window`, `document`) with `isPlatformBrowser(PLATFORM_ID)` so SSR (`RenderMode.Client`) fails closed instead of throwing.
+- Keep `superAdmin` edit checks (`canEditUserRole`) in admin UI rather than relying on navigation hiding alone.
+
+### Authentication, JWT & Session Lifecycle
+
+- Fail closed in `AuthService.isTokenExpired()`: treat missing, `0`, non-finite, or malformed `exp` claims as expired.
+- Derive `expiresAt` from the JWT `exp * 1000` claim (never a fixed TTL), validate login responses (`token`, `isValidUser`, non-expired token), and normalize `_id`/`id`.
+- Issue `POST /auth/logout` in `AuthService.logout()` before clearing local session keys (`token`, `user`, `expiresAt`, and legacy `cart`).
+- Synchronize auth state across tabs via a `window` `storage` listener guarded by `isPlatformBrowser` and removed in `ngOnDestroy`.
+
+### HTTP Interceptors
+
+- Scope `jwtInterceptor` (`src/app/core/interceptor/jwt/jwt.interceptor.ts`) strictly to requests matching `environment.apiUrl` origin and path prefix, exclude `/auth/login` and `/auth/activate`, and skip expired tokens.
+- Guard `401` auto-logout with `authService.getToken() === requestToken` and exclude `/auth/logout` so a delayed `401` in one tab never clobbers a newer session in another tab.
+- Surface HTTP errors through `extractHttpErrorMessage()` (`error.error.message` only, never `error.error.error` or stack traces) and handle `413` (100KB limit) and `429` rate limits cleanly.
+
+### Storage, Input & Payload Hygiene
+
+- Scope per-user `localStorage` keys (e.g., `cart:${userId}`), subscribe to `authService.currentUser$` with `takeUntilDestroyed()` to reset state on logout or account switch, and clear legacy unscoped keys.
+- Wrap all `JSON.parse` and `jwtDecode` calls in `try/catch` (as in `OrderService.safeParseCart` and `ForgetPasswordComponent`) and verify `exp` plus required claims before enabling token-backed submission.
+- Build explicit allowlisted payloads in mutation services (`UserService.updateProfile`, `InventoryService.createInventoryItem`) instead of forwarding raw `Partial<T>` objects.
+- Enforce client input bounds (orders: 1–50 items and integer quantity >= 1; search <= 100 chars; pagination `limit` clamped 1–100) and URL-encode dynamic path segments with `encodeURIComponent` when adding or modifying parameterized endpoints.
+
+### Templates & Express SSR (`src/server.ts`)
+
+- Rely on Angular interpolation and built-in sanitization; avoid `innerHTML`, `bypassSecurityTrust*`, `eval`, `postMessage`, and `javascript:void(0)` links (use `<button type="button">` or `routerLink`).
+- Preserve `app.disable('x-powered-by')` and `applySecurityHeaders` in `src/server.ts` (`X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`), and review `trustProxyHeaders`/`allowedHosts` before production deployment.
+
 ## Project Structure
 
 ```text
