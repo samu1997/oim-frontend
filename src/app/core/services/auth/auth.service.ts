@@ -88,6 +88,7 @@ export class AuthService {
     this.localStorageService.removeCustomToken('token');
     this.localStorageService.removeCustomToken('user');
     this.localStorageService.removeCustomToken('expiresAt');
+    this.localStorageService.removeCustomToken('cart');
 
     this.currentUserSubject.next(null);
     this.isAuthenticatedSubject.next(false);
