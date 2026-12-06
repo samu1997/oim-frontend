@@ -17,6 +17,7 @@ import { ThemeMode, ThemeService } from '../../core/services/theme/theme.service
 })
 export class ForgetPasswordComponent implements OnInit {
   passwordMismatchError: boolean = false;
+  tokenInvalid: boolean = false;
   resetPasswordForm: FormGroup;
   token: string | null = null;
   userEmail: string | null = '';
@@ -31,7 +32,7 @@ export class ForgetPasswordComponent implements OnInit {
     private themeService: ThemeService,
   ) {
     this.resetPasswordForm = this.fb.group({
-      email: ['', [Validators.email]],
+      email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', [Validators.required]],
     });
@@ -41,12 +42,37 @@ export class ForgetPasswordComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParamMap.subscribe(params => {
       this.token = params.get('token');
-      if (this.token) {
-        const decodedToken: { email: string; exp: number; iat: number } = jwtDecode(this.token);
-        this.userEmail = decodedToken.email;
+      this.tokenInvalid = false;
+      this.userEmail = '';
+      this.resetPasswordForm.patchValue({ email: '' });
+
+      if (!this.token) {
+        this.tokenInvalid = true;
+        return;
+      }
+
+      try {
+        const decodedToken = jwtDecode<{ email?: unknown; exp?: unknown; iat?: unknown }>(
+          this.token,
+        );
+        const hasValidEmail =
+          typeof decodedToken.email === 'string' && decodedToken.email.trim().length > 0;
+        const hasValidExp =
+          typeof decodedToken.exp === 'number' &&
+          Number.isFinite(decodedToken.exp) &&
+          decodedToken.exp * 1000 > Date.now();
+
+        if (!hasValidEmail || !hasValidExp) {
+          this.tokenInvalid = true;
+          return;
+        }
+
+        this.userEmail = decodedToken.email as string;
         this.resetPasswordForm.patchValue({
           email: this.userEmail,
         });
+      } catch {
+        this.tokenInvalid = true;
       }
     });
   }
@@ -68,6 +94,9 @@ export class ForgetPasswordComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (!this.token || this.tokenInvalid) {
+      return;
+    }
     if (this.password?.value !== this.confirmPassword?.value) {
       this.passwordMismatchError = true;
       return;
@@ -77,7 +106,7 @@ export class ForgetPasswordComponent implements OnInit {
 
       this.authService
         .activate({
-          activationToken: this.token || '',
+          activationToken: this.token,
           password: this.resetPasswordForm.value.password,
           email: this.resetPasswordForm.value.email,
         })
