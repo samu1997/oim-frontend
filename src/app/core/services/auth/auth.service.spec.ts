@@ -275,4 +275,53 @@ describe('AuthService', () => {
       expect(checkSpy).toHaveBeenCalledTimes(2);
     });
   });
+
+  it('activate() clears any stored token and user on success', () => {
+    service.localStorageService.setCustomToken('token', 'old-token');
+    service.localStorageService.setCustomToken('user', JSON.stringify(createMockUser()));
+
+    service
+      .activate({
+        activationToken: 'act-token',
+        email: 'test@example.com',
+        password: 'Password1!',
+      })
+      .subscribe();
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/auth/activate`);
+    req.flush({ status: true, message: 'Account activated' });
+
+    expect(service.getToken()).toBeNull();
+    expect(service.localStorageService.getCustomToken('user')).toBeNull();
+  });
+
+  it('logout() calls POST /auth/logout and clears local token and user even on 500', () => {
+    service.localStorageService.setCustomToken('token', 'valid-token');
+    service.localStorageService.setCustomToken('user', JSON.stringify(createMockUser()));
+
+    service.logout();
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/auth/logout`);
+    expect(req.request.method).toBe('POST');
+    req.flush({ message: 'Logout failed' }, { status: 500, statusText: 'Server Error' });
+
+    expect(service.getToken()).toBeNull();
+    expect(service.localStorageService.getCustomToken('user')).toBeNull();
+    expect(service.currentUser).toBeNull();
+  });
+
+  it('login() normalizes user.id from backend into user._id', () => {
+    const futureExp = Math.floor(Date.now() / 1000) + 1800;
+    const token = createJwt({ exp: futureExp });
+
+    service.login({ email: 'test@example.com', password: 'secret' }).subscribe();
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/auth/login`);
+    req.flush({
+      token,
+      user: { id: 'backend-id-1', email: 'test@example.com', name: 'Test', role: 'employee' },
+    });
+
+    expect(service.currentUser?._id).toBe('backend-id-1');
+  });
 });

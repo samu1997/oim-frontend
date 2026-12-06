@@ -1,16 +1,26 @@
-import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Optional, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Store } from '@ngrx/store';
 
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
+import { loadInventory } from '../../core/redux/actions/inventory.actions';
+import { InventoryState } from '../../core/redux/reducers/inventory.reducer';
 import { OrderService } from '../../core/services/order/order-service.service';
 import { UserService } from '../../core/services/user/user.service';
 
 import { Order, OrderFilter } from '../../core/models/order.model';
 import { User } from '../../core/models/user.model';
+
+const ORDER_TRANSITIONS: Record<Order['status'], readonly Order['status'][]> = {
+  pending: ['approved', 'rejected'],
+  approved: ['delivered', 'rejected'],
+  rejected: [],
+  delivered: [],
+};
 
 @Component({
   selector: 'app-orders',
@@ -28,6 +38,8 @@ export class OrdersComponent implements OnInit {
   selectedOrder: Order | null = null;
   isLoading = true;
   isUpdating = false;
+  page = 1;
+  limit = 50;
   displayedColumns: string[] = ['id', 'date', 'user', 'items', 'status', 'actions'];
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -38,6 +50,7 @@ export class OrdersComponent implements OnInit {
     private userService: UserService,
     private formBuilder: FormBuilder,
     private snackBar: MatSnackBar,
+    @Optional() private store?: Store<InventoryState>,
   ) {
     this.filterForm = this.formBuilder.group({
       status: [''],
@@ -59,6 +72,7 @@ export class OrdersComponent implements OnInit {
     // Subscribe to filter form changes
     this.filterForm.valueChanges.subscribe(filters => {
       if (this.isFormValid(filters)) {
+        this.page = 1;
         this.applyFilter(filters);
       }
     });
@@ -71,7 +85,7 @@ export class OrdersComponent implements OnInit {
 
   loadOrders(): void {
     this.isLoading = true;
-    this.orderService.getAllOrders().subscribe({
+    this.orderService.getAllOrders({ page: this.page, limit: this.limit }).subscribe({
       next: orders => {
         this.orders = orders;
         this.dataSource.data = this.orders;
@@ -99,20 +113,23 @@ export class OrdersComponent implements OnInit {
   applyFilter(filterValue: OrderFilter): void {
     this.isLoading = true;
 
-    this.orderService.getAllOrders(filterValue).subscribe({
-      next: orders => {
-        this.orders = orders;
-        this.dataSource.data = this.orders;
-        this.isLoading = false;
-      },
-      error: error => {
-        console.error('Error filtering orders:', error);
-        this.isLoading = false;
-      },
-    });
+    this.orderService
+      .getAllOrders({ ...filterValue, page: this.page, limit: this.limit })
+      .subscribe({
+        next: orders => {
+          this.orders = orders;
+          this.dataSource.data = this.orders;
+          this.isLoading = false;
+        },
+        error: error => {
+          console.error('Error filtering orders:', error);
+          this.isLoading = false;
+        },
+      });
   }
 
   clearFilters(): void {
+    this.page = 1;
     this.filterForm.reset({
       status: '',
       startDate: '',
@@ -120,6 +137,23 @@ export class OrdersComponent implements OnInit {
       userId: '',
     });
     this.loadOrders();
+  }
+
+  prevPage(): void {
+    if (this.page <= 1) {
+      return;
+    }
+    this.page -= 1;
+    this.applyFilter(this.filterForm.value);
+  }
+
+  nextPage(): void {
+    this.page += 1;
+    this.applyFilter(this.filterForm.value);
+  }
+
+  getAllowedTransitions(status: Order['status']): readonly Order['status'][] {
+    return ORDER_TRANSITIONS[status] ?? [];
   }
 
   isFormValid(filters: OrderFilter): boolean {
@@ -144,8 +178,9 @@ export class OrdersComponent implements OnInit {
 
   selectOrder(order: Order): void {
     this.selectedOrder = order;
+    const allowed = this.getAllowedTransitions(order.status);
     this.updateForm.patchValue({
-      status: order.status,
+      status: allowed[0] ?? '',
       comments: order.comments || '',
     });
   }
@@ -156,6 +191,10 @@ export class OrdersComponent implements OnInit {
     }
 
     const formValues = this.updateForm.value;
+    if (!this.getAllowedTransitions(this.selectedOrder.status).includes(formValues.status)) {
+      return;
+    }
+
     this.isUpdating = true;
 
     this.orderService
@@ -167,6 +206,10 @@ export class OrdersComponent implements OnInit {
           if (index !== -1) {
             this.orders[index] = updatedOrder;
             this.dataSource.data = [...this.orders]; // Trigger refresh
+          }
+
+          if (updatedOrder.status === 'rejected') {
+            this.store?.dispatch(loadInventory({ filter: { page: 1, limit: 50 } }));
           }
 
           this.isUpdating = false;

@@ -8,6 +8,7 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { User } from '../../core/models/user.model';
 import { Order } from '../../core/models/order.model';
+import { AuthService } from '../../core/services/auth/auth.service';
 import { UserService } from '../../core/services/user/user.service';
 import { OrderService } from '../../core/services/order/order-service.service';
 
@@ -41,6 +42,7 @@ export class UsersComponent implements OnInit {
   ];
 
   constructor(
+    private authService: AuthService,
     private userService: UserService,
     private orderService: OrderService,
     private formBuilder: FormBuilder,
@@ -106,8 +108,22 @@ export class UsersComponent implements OnInit {
     });
   }
 
+  canEditUserRole(target: User | null | undefined): boolean {
+    if (!target) {
+      return false;
+    }
+    if (target.role === 'superAdmin') {
+      return this.authService.currentUser?.role === 'superAdmin';
+    }
+    return this.authService.isAdmin();
+  }
+
   updateRole(): void {
-    if (!this.selectedUser || this.updateRoleForm.invalid) {
+    if (
+      !this.selectedUser ||
+      this.updateRoleForm.invalid ||
+      !this.canEditUserRole(this.selectedUser)
+    ) {
       return;
     }
 

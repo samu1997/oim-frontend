@@ -67,4 +67,15 @@ describe('LoginComponent', () => {
     expect(component.loginData).toEqual({ message: '', status: true });
     expect(navigateSpy).toHaveBeenCalledWith(['/dashboard']);
   });
+
+  it('rejects password longer than 256 chars and email longer than 254 chars', () => {
+    component.loginForm.setValue({
+      email: 'a'.repeat(245) + '@example.com',
+      password: 'a'.repeat(257),
+    });
+
+    expect(component.email?.hasError('maxlength')).toBe(true);
+    expect(component.password?.hasError('maxlength')).toBe(true);
+    expect(component.loginForm.valid).toBe(false);
+  });
 });

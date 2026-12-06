@@ -60,7 +60,12 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError(error => {
-      if (error.status === 401 && token && authService.getToken() === token) {
+      if (
+        error.status === 401 &&
+        token &&
+        authService.getToken() === token &&
+        !req.url.includes('/auth/logout')
+      ) {
         authService.logout();
       }
       return throwError(() => error);

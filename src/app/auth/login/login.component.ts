@@ -30,8 +30,8 @@ export class LoginComponent {
     private themeService: ThemeService,
   ) {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
+      password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(256)]],
     });
     this.themeMode$ = this.themeService.mode$;
   }

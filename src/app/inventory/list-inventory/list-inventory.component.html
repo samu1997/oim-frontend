@@ -51,7 +51,7 @@
     <form [formGroup]="filterForm" class="filter-form">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Search</mat-label>
-        <input matInput formControlName="search" placeholder="Search items…" />
+        <input matInput formControlName="search" maxlength="100" placeholder="Search items…" />
         <mat-icon matSuffix aria-hidden="true">search</mat-icon>
       </mat-form-field>
 
@@ -273,6 +273,13 @@
           </div>
         }
       }
+      <div class="server-pagination oim-panel">
+        <button type="button" mat-stroked-button (click)="prevPage()" [disabled]="page <= 1">
+          Previous
+        </button>
+        <span class="measured">Page {{ page }}</span>
+        <button type="button" mat-stroked-button (click)="nextPage()">Next</button>
+      </div>
     </div>
   }
 </div>

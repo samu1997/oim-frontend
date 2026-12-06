@@ -18,6 +18,8 @@ export class OrdersComponent {
   selectedOrder: Order | null = null;
   isLoading = true;
   isAdmin = false;
+  page = 1;
+  limit = 50;
 
   // Status tracking
   statusSteps = [
@@ -70,7 +72,7 @@ export class OrdersComponent {
 
   loadOrders(): void {
     this.isLoading = true;
-    this.orderService.getUserOrders().subscribe({
+    this.orderService.getUserOrders({ page: this.page, limit: this.limit }).subscribe({
       next: orders => {
         this.orders = orders;
 
@@ -87,6 +89,19 @@ export class OrdersComponent {
         this.isLoading = false;
       },
     });
+  }
+
+  prevPage(): void {
+    if (this.page <= 1) {
+      return;
+    }
+    this.page -= 1;
+    this.loadOrders();
+  }
+
+  nextPage(): void {
+    this.page += 1;
+    this.loadOrders();
   }
 
   loadSingleOrder(orderId: string): void {

@@ -18,6 +18,7 @@ import { SharedModule } from './shared/shared.module';
 import { AppComponent } from './app.component';
 
 import { jwtInterceptor } from './core/interceptor/jwt/jwt.interceptor';
+import { errorHandlingInterceptor } from './core/interceptor/error-handling/error-handling.interceptor';
 import { InventoryEffects } from './core/redux/effects/inventory.effects';
 import { inventoryReducer } from './core/redux/reducers/inventory.reducer';
 
@@ -36,7 +37,7 @@ import { inventoryReducer } from './core/redux/reducers/inventory.reducer';
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
-    provideHttpClient(withInterceptors([jwtInterceptor])),
+    provideHttpClient(withInterceptors([jwtInterceptor, errorHandlingInterceptor])),
   ],
   bootstrap: [AppComponent],
   exports: [],

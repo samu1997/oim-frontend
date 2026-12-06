@@ -32,7 +32,7 @@
       "titleBar.activeBackground": "#cbcb8f",
       "titleBar.activeForeground": "#15202b",
       "titleBar.inactiveBackground": "#cbcb8f99",
-      "titleBar.inactiveForeground": "#15202b99",
+      "titleBar.inactiveForeground": "#15202b99"
     },
     "peacock.color": "#cbcb8f",
   },

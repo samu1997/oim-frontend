@@ -32,9 +32,17 @@ export class ForgetPasswordComponent implements OnInit {
     private themeService: ThemeService,
   ) {
     this.resetPasswordForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', [Validators.required]],
+      email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
+      password: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(8),
+          Validators.maxLength(256),
+          Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,256}$/),
+        ],
+      ],
+      confirmPassword: ['', [Validators.required, Validators.maxLength(256)]],
     });
     this.themeMode$ = this.themeService.mode$;
   }

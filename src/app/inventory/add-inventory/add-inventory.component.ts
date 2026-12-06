@@ -45,13 +45,13 @@ export class AddInventoryComponent implements OnInit {
   createForm(): void {
     this.inventoryForm = this.formBuilder.group({
       name: ['', [Validators.required, Validators.maxLength(100)]],
-      description: ['', [Validators.required, Validators.maxLength(500)]],
-      category: ['', Validators.required],
+      description: ['', [Validators.required, Validators.maxLength(1000)]],
+      category: ['', [Validators.required, Validators.maxLength(100)]],
       quantity: [0, [Validators.required, Validators.min(0)]],
       availableQuantity: [0, [Validators.required, Validators.min(0)]],
-      unit: ['', Validators.required],
-      location: [''],
-      image: ['assets/images/inventory/notebook.jpg'],
+      unit: ['', [Validators.required, Validators.maxLength(50)]],
+      location: ['', [Validators.maxLength(100)]],
+      image: ['assets/images/inventory/notebook.jpg', [Validators.maxLength(500)]],
     });
   }
 

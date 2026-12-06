@@ -1,9 +1,12 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, Optional, ChangeDetectionStrategy } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { CartItem } from '../../core/models/order.model';
+import { loadInventory } from '../../core/redux/actions/inventory.actions';
+import { InventoryState } from '../../core/redux/reducers/inventory.reducer';
 import { OrderService } from '../../core/services/order/order-service.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
@@ -26,6 +29,7 @@ export class CartComponent implements OnInit {
     private formBuilder: FormBuilder,
     private router: Router,
     private snackBar: MatSnackBar,
+    @Optional() private store?: Store<InventoryState>,
   ) {
     this.cartItems$ = this.orderService.cartItems$;
 
@@ -74,17 +78,23 @@ export class CartComponent implements OnInit {
   }
 
   onSubmitOrder(): void {
-    // Check if cart is empty
-    if (this.orderService.getCartItems().length === 0) {
+    const items = this.orderService.getCartItems();
+    if (items.length === 0) {
       this.snackBar.open('Your cart is empty', 'Close', { duration: 3000 });
+      return;
+    }
+    if (items.length > 50) {
+      this.snackBar.open('Order cannot exceed 50 items', 'Close', { duration: 3000 });
       return;
     }
 
     this.isSubmitting = true;
+    const comments = this.checkoutForm.value?.comments;
 
-    this.orderService.submitOrder(this.orderService.getCartItems()).subscribe({
-      next: response => {
+    this.orderService.submitOrder(items, comments).subscribe({
+      next: () => {
         this.isSubmitting = false;
+        this.store?.dispatch(loadInventory({ filter: { page: 1, limit: 50 } }));
         this.snackBar.open('Order submitted successfully', 'Close', { duration: 3000 });
         this.router.navigate(['/dashboard/orders']);
       },

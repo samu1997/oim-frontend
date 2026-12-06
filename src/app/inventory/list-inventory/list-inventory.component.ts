@@ -1,5 +1,5 @@
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
@@ -48,6 +48,8 @@ export class ListInventoryComponent {
   category$: Observable<string[]>;
   inventoryLoading$: Observable<boolean>;
   isAdmin: boolean = false;
+  page = 1;
+  limit = 50;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -65,7 +67,7 @@ export class ListInventoryComponent {
     this.category$ = this.store.select(selectInventoryCategory);
 
     this.filterForm = this.formBuilder.group({
-      search: [''],
+      search: ['', [Validators.maxLength(100)]],
       category: [''],
       status: [''],
     });
@@ -73,11 +75,12 @@ export class ListInventoryComponent {
 
   ngOnInit(): void {
     this.store.dispatch(loadCategory());
-    this.store.dispatch(loadInventory({ filter: {} }));
+    this.store.dispatch(loadInventory({ filter: { page: this.page, limit: this.limit } }));
 
     this.isAdmin = this.authService.isAdmin();
 
     this.filterForm.valueChanges.subscribe(filters => {
+      this.page = 1;
       this.applyFilter(filters);
     });
   }
@@ -97,16 +100,32 @@ export class ListInventoryComponent {
 
   applyFilter(filterValue: InventoryFilter): void {
     this.isLoading = true;
-    this.store.dispatch(loadInventory({ filter: filterValue }));
+    this.store.dispatch(
+      loadInventory({ filter: { ...filterValue, page: this.page, limit: this.limit } }),
+    );
   }
 
   clearFilters(): void {
+    this.page = 1;
     this.filterForm.reset({
       search: '',
       category: '',
       status: '',
     });
-    this.store.dispatch(loadInventory({ filter: {} }));
+    this.store.dispatch(loadInventory({ filter: { page: this.page, limit: this.limit } }));
+  }
+
+  prevPage(): void {
+    if (this.page <= 1) {
+      return;
+    }
+    this.page -= 1;
+    this.applyFilter(this.filterForm.value);
+  }
+
+  nextPage(): void {
+    this.page += 1;
+    this.applyFilter(this.filterForm.value);
   }
 
   addToCart(item: InventoryItem): void {

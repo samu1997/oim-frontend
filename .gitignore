@@ -6,3 +6,4 @@ package-lock.json
 .hallmark/
 .worktrees/
 .superpowers/
+docs/superpowers/

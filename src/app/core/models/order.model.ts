@@ -22,6 +22,8 @@ export interface OrderFilter {
   startDate?: Date;
   endDate?: Date;
   userId?: string;
+  page?: number;
+  limit?: number;
 }
 
 export interface CartItem extends OrderItem {

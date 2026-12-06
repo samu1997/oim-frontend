@@ -17,4 +17,6 @@ export interface InventoryFilter {
   search?: string;
   category?: string;
   status?: 'available' | 'low' | 'out_of_stock';
+  page?: number;
+  limit?: number;
 }

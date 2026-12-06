@@ -27,4 +27,18 @@ describe('OrdersComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('tracks page and limit (default 1 and 50) via nextPage/prevPage', () => {
+    expect(component.page).toBe(1);
+    expect(component.limit).toBe(50);
+
+    component.nextPage();
+    expect(component.page).toBe(2);
+
+    component.prevPage();
+    expect(component.page).toBe(1);
+
+    component.prevPage();
+    expect(component.page).toBe(1);
+  });
 });

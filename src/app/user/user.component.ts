@@ -37,10 +37,10 @@ export class UserComponent implements OnInit {
     private snackBar: MatSnackBar,
   ) {
     this.profileForm = this.formBuilder.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
+      name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
       email: [{ value: '', disabled: true }],
-      department: [''],
-      profileImage: [''],
+      department: ['', [Validators.maxLength(100)]],
+      profileImage: ['', [Validators.maxLength(500)]],
     });
   }
 
@@ -98,31 +98,40 @@ export class UserComponent implements OnInit {
       return;
     }
 
-    this.isUpdating = true;
     const formValues = this.profileForm.getRawValue();
+    const payload: Partial<Pick<User, 'name' | 'department' | 'profileImage'>> = {};
+    if (typeof formValues.name === 'string' && formValues.name.trim().length > 0) {
+      payload.name = formValues.name.trim();
+    }
+    if (typeof formValues.department === 'string' && formValues.department.trim().length > 0) {
+      payload.department = formValues.department.trim();
+    }
+    if (typeof this.selectedAvatar === 'string' && this.selectedAvatar.trim().length > 0) {
+      payload.profileImage = this.selectedAvatar.trim();
+    }
 
-    this.userService
-      .updateProfile({
-        name: formValues.name,
-        department: formValues.department,
-        profileImage: this.selectedAvatar || undefined,
-      })
-      .subscribe({
-        next: updatedUser => {
-          this.currentUser = updatedUser;
-          this.isUpdating = false;
-          this.isEditing = false;
+    if (Object.keys(payload).length === 0) {
+      return;
+    }
 
-          // Update the auth service with the new user information
-          this.authService.checkAuthStatus();
+    this.isUpdating = true;
 
-          this.snackBar.open('Profile updated successfully', 'Close', { duration: 3000 });
-        },
-        error: error => {
-          console.error('Error updating profile:', error);
-          this.isUpdating = false;
-          this.snackBar.open('Failed to update profile', 'Close', { duration: 3000 });
-        },
-      });
+    this.userService.updateProfile(payload).subscribe({
+      next: updatedUser => {
+        this.currentUser = updatedUser;
+        this.isUpdating = false;
+        this.isEditing = false;
+
+        // Update the auth service with the new user information
+        this.authService.checkAuthStatus();
+
+        this.snackBar.open('Profile updated successfully', 'Close', { duration: 3000 });
+      },
+      error: error => {
+        console.error('Error updating profile:', error);
+        this.isUpdating = false;
+        this.snackBar.open('Failed to update profile', 'Close', { duration: 3000 });
+      },
+    });
   }
 }

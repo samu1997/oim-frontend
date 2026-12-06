@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -107,60 +107,70 @@ export class OrderService {
 
   // Order methods
   getUserOrders(filter?: OrderFilter): Observable<Order[]> {
-    let params = new HttpParams();
-
-    if (filter) {
-      if (filter.status) {
-        params = params.set('status', filter.status);
-      }
-      if (filter.startDate) {
-        params = params.set('startDate', filter.startDate.toISOString());
-      }
-      if (filter.endDate) {
-        params = params.set('endDate', filter.endDate.toISOString());
-      }
-    }
-
+    const params = this.buildOrderParams(filter, false);
     return this.http.get<Order[]>(`${this.ordersUrl}/my-orders`, { params });
   }
 
   getAllOrders(filter?: OrderFilter): Observable<Order[]> {
-    let params = new HttpParams();
+    const params = this.buildOrderParams(filter, true);
+    return this.http.get<Order[]>(this.ordersUrl, { params });
+  }
 
-    if (filter) {
-      if (filter.status) {
-        params = params.set('status', filter.status);
-      }
-      if (filter.startDate) {
-        params = params.set('startDate', filter.startDate.toISOString());
-      }
-      if (filter.endDate) {
-        params = params.set('endDate', filter.endDate.toISOString());
-      }
-      if (filter.userId) {
-        params = params.set('userId', filter.userId);
-      }
+  private buildOrderParams(filter: OrderFilter | undefined, includeUserId: boolean): HttpParams {
+    let params = new HttpParams();
+    if (!filter) {
+      return params;
     }
 
-    return this.http.get<Order[]>(this.ordersUrl, { params });
+    if (filter.status) {
+      params = params.set('status', filter.status);
+    }
+    if (filter.startDate) {
+      params = params.set('startDate', filter.startDate.toISOString());
+    }
+    if (filter.endDate) {
+      params = params.set('endDate', filter.endDate.toISOString());
+    }
+    if (includeUserId && filter.userId) {
+      params = params.set('userId', filter.userId);
+    }
+    if (typeof filter.page === 'number' && Number.isInteger(filter.page) && filter.page >= 1) {
+      params = params.set('page', String(filter.page));
+    }
+    if (typeof filter.limit === 'number' && Number.isFinite(filter.limit) && filter.limit >= 1) {
+      const clampedLimit = Math.min(100, Math.max(1, Math.floor(filter.limit)));
+      params = params.set('limit', String(clampedLimit));
+    }
+    return params;
   }
 
   getOrderById(id: string): Observable<Order> {
     return this.http.get<Order>(`${this.ordersUrl}/${id}`);
   }
 
-  submitOrder(items: CartItem[]): Observable<Order> {
-    // Transform cart items to order items
+  submitOrder(items: CartItem[], comments?: string): Observable<Order> {
+    if (!Array.isArray(items) || items.length < 1 || items.length > 50) {
+      return throwError(() => new Error('Order must contain between 1 and 50 items'));
+    }
+
+    for (const item of items) {
+      if (!Number.isInteger(item.quantity) || item.quantity < 1) {
+        return throwError(() => new Error('Item quantity must be an integer >= 1'));
+      }
+    }
+
     const orderItems = items.map(item => ({
       inventoryItem: item._id,
-      name: item.name,
       quantity: item.quantity,
-      unit: item.unit,
     }));
 
-    return this.http.post<Order>(this.ordersUrl, { items: orderItems }).pipe(
-      tap(response => {
-        // Clear cart after successful order
+    const trimmedComments = typeof comments === 'string' ? comments.trim() : '';
+    const body = trimmedComments
+      ? { items: orderItems, comments: trimmedComments }
+      : { items: orderItems };
+
+    return this.http.post<Order>(this.ordersUrl, body).pipe(
+      tap(() => {
         this.clearCart();
         this.snackBar.open('Order submitted successfully', 'Close', { duration: 3000 });
       }),

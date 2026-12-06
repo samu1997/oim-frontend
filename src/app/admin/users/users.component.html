@@ -80,34 +80,40 @@
                 </div>
               </dl>
 
-              <form [formGroup]="updateRoleForm" class="update-form">
-                <h3>Update Role</h3>
-                <mat-form-field appearance="outline" class="role-field">
-                  <mat-label>Role</mat-label>
-                  <mat-select formControlName="role">
-                    <mat-option value="admin">Admin</mat-option>
-                    <mat-option value="employee">Employee</mat-option>
-                  </mat-select>
-                </mat-form-field>
+              @if (canEditUserRole(selectedUser)) {
+                <form [formGroup]="updateRoleForm" class="update-form">
+                  <h3>Update Role</h3>
+                  <mat-form-field appearance="outline" class="role-field">
+                    <mat-label>Role</mat-label>
+                    <mat-select formControlName="role">
+                      <mat-option value="admin">Admin</mat-option>
+                      <mat-option value="employee">Employee</mat-option>
+                    </mat-select>
+                  </mat-form-field>
 
-                <div class="detail-actions">
-                  <button type="button" mat-stroked-button (click)="cancelUpdate()">Cancel</button>
-                  <button
-                    type="button"
-                    mat-raised-button
-                    color="primary"
-                    [disabled]="updateRoleForm.invalid || isUpdating"
-                    (click)="updateRole()"
-                    class="submit-role-btn"
-                  >
-                    @if (isUpdating) {
-                      <mat-spinner diameter="18"></mat-spinner>
-                    } @else {
-                      <span>Update Role</span>
-                    }
-                  </button>
-                </div>
-              </form>
+                  <div class="detail-actions">
+                    <button type="button" mat-stroked-button (click)="cancelUpdate()">
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      mat-raised-button
+                      color="primary"
+                      [disabled]="updateRoleForm.invalid || isUpdating"
+                      (click)="updateRole()"
+                      class="submit-role-btn"
+                    >
+                      @if (isUpdating) {
+                        <mat-spinner diameter="18"></mat-spinner>
+                      } @else {
+                        <span>Update Role</span>
+                      }
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <p class="empty-copy">Only a Super Admin can modify a Super Admin's role.</p>
+              }
             </div>
           </section>
 

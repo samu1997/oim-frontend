@@ -2,7 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Inject, Injectable, OnDestroy, PLATFORM_ID } from '@angular/core';
 
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, catchError, Observable, tap, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, EMPTY, finalize, Observable, tap, throwError } from 'rxjs';
 import { Router } from '@angular/router';
 
 import { jwtDecode } from 'jwt-decode';
@@ -95,8 +95,12 @@ export class AuthService implements OnDestroy {
         ) {
           throw new Error('Invalid login response');
         }
-        this.setSession(response);
-        this.currentUserSubject.next(response.user);
+        const normalizedUser: User = {
+          ...response.user,
+          _id: response.user._id || response.user.id || '',
+        };
+        this.setSession({ ...response, user: normalizedUser });
+        this.currentUserSubject.next(normalizedUser);
         this.isAuthenticatedSubject.next(true);
         this.snackBar.open('Login successful', 'Close', { duration: 3000 });
       }),
@@ -108,10 +112,30 @@ export class AuthService implements OnDestroy {
   }
 
   activate(data: { activationToken: string; email: string; password: string }): Observable<any> {
-    return this.http.post(`${this.apiUrl}/activate`, data);
+    return this.http.post(`${this.apiUrl}/activate`, data).pipe(
+      tap(() => {
+        this.clearLocalSession();
+      }),
+    );
   }
 
   logout(): void {
+    const token = this.getToken();
+    if (!token) {
+      this.finishLogout();
+      return;
+    }
+
+    this.http
+      .post(`${this.apiUrl}/logout`, {})
+      .pipe(
+        catchError(() => EMPTY),
+        finalize(() => this.finishLogout()),
+      )
+      .subscribe();
+  }
+
+  private clearLocalSession(): void {
     this.localStorageService.removeCustomToken('token');
     this.localStorageService.removeCustomToken('user');
     this.localStorageService.removeCustomToken('expiresAt');
@@ -119,7 +143,14 @@ export class AuthService implements OnDestroy {
 
     this.currentUserSubject.next(null);
     this.isAuthenticatedSubject.next(false);
+  }
+
+  private finishLogout(): void {
+    this.clearLocalSession();
     this.snackBar.open('You have been logged out', 'Close', { duration: 3000 });
+    if (this.router.url.startsWith('/auth/login')) {
+      return;
+    }
     this.router
       .navigate(['/auth/login'], { replaceUrl: true })
       .then(navigated => {
@@ -140,7 +171,10 @@ export class AuthService implements OnDestroy {
         try {
           const candidate: unknown = JSON.parse(user);
           if (this.isValidUser(candidate)) {
-            parsedUser = candidate;
+            parsedUser = {
+              ...candidate,
+              _id: candidate._id || candidate.id || '',
+            };
           }
         } catch {
           parsedUser = null;
@@ -174,11 +208,13 @@ export class AuthService implements OnDestroy {
     if (typeof value !== 'object' || value === null) {
       return false;
     }
-    const candidate = value as User;
+    const candidate = value as Partial<User>;
     const validRoles: readonly string[] = ['admin', 'employee', 'superAdmin'];
+    const hasId =
+      (typeof candidate._id === 'string' && candidate._id.trim().length > 0) ||
+      (typeof candidate.id === 'string' && candidate.id.trim().length > 0);
     return (
-      typeof candidate._id === 'string' &&
-      candidate._id.trim().length > 0 &&
+      hasId &&
       typeof candidate.email === 'string' &&
       candidate.email.trim().length > 0 &&
       typeof candidate.role === 'string' &&

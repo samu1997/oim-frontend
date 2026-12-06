@@ -70,6 +70,7 @@
               formControlName="email"
               placeholder="name@company.com"
               type="email"
+              maxlength="254"
               autocomplete="email"
             />
             <mat-icon matSuffix aria-hidden="true">email</mat-icon>
@@ -87,6 +88,7 @@
               matInput
               formControlName="password"
               [type]="hidePassword ? 'password' : 'text'"
+              maxlength="256"
               placeholder="At least 6 characters"
               autocomplete="current-password"
             />

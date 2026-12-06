@@ -134,10 +134,12 @@
                 <mat-form-field appearance="outline" class="full-width">
                   <mat-label>Status</mat-label>
                   <mat-select formControlName="status">
-                    <mat-option value="pending">Pending</mat-option>
-                    <mat-option value="approved">Approved</mat-option>
-                    <mat-option value="rejected">Rejected</mat-option>
-                    <mat-option value="delivered">Delivered</mat-option>
+                    @for (
+                      nextStatus of getAllowedTransitions(selectedOrder.status);
+                      track nextStatus
+                    ) {
+                      <mat-option [value]="nextStatus">{{ nextStatus | titlecase }}</mat-option>
+                    }
                   </mat-select>
                 </mat-form-field>
 
@@ -280,6 +282,18 @@
                 showFirstLastButtons
                 aria-label="Select page of orders"
               ></mat-paginator>
+              <div class="server-pagination">
+                <button
+                  type="button"
+                  mat-stroked-button
+                  (click)="prevPage()"
+                  [disabled]="page <= 1"
+                >
+                  Previous
+                </button>
+                <span class="measured">Page {{ page }}</span>
+                <button type="button" mat-stroked-button (click)="nextPage()">Next</button>
+              </div>
             </div>
           }
         </div>

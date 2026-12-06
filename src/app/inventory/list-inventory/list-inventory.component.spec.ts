@@ -33,4 +33,23 @@ describe('ListInventoryComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('tracks page and limit (default 1 and 50) and updates page via nextPage/prevPage', () => {
+    expect(component.page).toBe(1);
+    expect(component.limit).toBe(50);
+
+    component.nextPage();
+    expect(component.page).toBe(2);
+
+    component.prevPage();
+    expect(component.page).toBe(1);
+
+    component.prevPage();
+    expect(component.page).toBe(1);
+  });
+
+  it('caps search input at 100 chars', () => {
+    component.filterForm.patchValue({ search: 'a'.repeat(101) });
+    expect(component.filterForm.get('search')?.hasError('maxlength')).toBe(true);
+  });
 });

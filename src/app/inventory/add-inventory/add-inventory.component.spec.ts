@@ -26,4 +26,22 @@ describe('AddInventoryComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('enforces maxlength bounds on name, description, category, location, unit, image', () => {
+    component.inventoryForm.patchValue({
+      name: 'a'.repeat(101),
+      description: 'b'.repeat(1001),
+      category: 'c'.repeat(101),
+      location: 'd'.repeat(101),
+      unit: 'e'.repeat(51),
+      image: 'f'.repeat(501),
+    });
+
+    expect(component.inventoryForm.get('name')?.hasError('maxlength')).toBe(true);
+    expect(component.inventoryForm.get('description')?.hasError('maxlength')).toBe(true);
+    expect(component.inventoryForm.get('category')?.hasError('maxlength')).toBe(true);
+    expect(component.inventoryForm.get('location')?.hasError('maxlength')).toBe(true);
+    expect(component.inventoryForm.get('unit')?.hasError('maxlength')).toBe(true);
+    expect(component.inventoryForm.get('image')?.hasError('maxlength')).toBe(true);
+  });
 });

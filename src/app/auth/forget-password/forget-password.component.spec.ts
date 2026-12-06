@@ -136,8 +136,8 @@ describe('ForgetPasswordComponent', () => {
     expect(component.email?.value).toBe('user@example.com');
 
     component.resetPasswordForm.patchValue({
-      password: 'newPassword123',
-      confirmPassword: 'newPassword123',
+      password: 'newPassword123!',
+      confirmPassword: 'newPassword123!',
     });
     component.onSubmit();
 
@@ -145,8 +145,36 @@ describe('ForgetPasswordComponent', () => {
     expect(activateSpy).toHaveBeenCalledWith({
       activationToken: validToken,
       email: 'user@example.com',
-      password: 'newPassword123',
+      password: 'newPassword123!',
     });
     expect(navigateSpy).toHaveBeenCalledWith(['/auth/login']);
+  });
+
+  it('enforces 8..256 chars and lower/upper/digit/special char on password', () => {
+    const futureExp = Math.floor(Date.now() / 1000) + 3600;
+    queryParamMap$.next(
+      convertToParamMap({ token: createJwt({ email: 'user@example.com', exp: futureExp }) }),
+    );
+
+    component.resetPasswordForm.patchValue({ password: 'weak', confirmPassword: 'weak' });
+    expect(component.password?.valid).toBe(false);
+
+    component.resetPasswordForm.patchValue({
+      password: 'Password1',
+      confirmPassword: 'Password1',
+    });
+    expect(component.password?.valid).toBe(false); // missing special char
+
+    component.resetPasswordForm.patchValue({
+      password: 'A1!' + 'a'.repeat(254),
+      confirmPassword: 'A1!' + 'a'.repeat(254),
+    });
+    expect(component.password?.hasError('maxlength')).toBe(true);
+
+    component.resetPasswordForm.patchValue({
+      password: 'Password1!',
+      confirmPassword: 'Password1!',
+    });
+    expect(component.password?.valid).toBe(true);
   });
 });
