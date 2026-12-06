@@ -173,6 +173,52 @@ describe('AuthService', () => {
         (futureExp * 1000).toString(),
       );
     });
+
+    it('rejects login() when token is expired or user role is invalid', () => {
+      const pastExp = Math.floor(Date.now() / 1000) - 60;
+      let expiredError: unknown;
+      service.login({ email: 'test@example.com', password: 'secret' }).subscribe({
+        error: err => {
+          expiredError = err;
+        },
+      });
+      const expiredReq = httpMock.expectOne(`${environment.apiUrl}/auth/login`);
+      expiredReq.flush({ token: createJwt({ exp: pastExp }), user: createMockUser() });
+      expect(expiredError).toBeTruthy();
+      expect(service.getToken()).toBeNull();
+
+      const futureExp = Math.floor(Date.now() / 1000) + 3600;
+      let invalidRoleError: unknown;
+      service.login({ email: 'test@example.com', password: 'secret' }).subscribe({
+        error: err => {
+          invalidRoleError = err;
+        },
+      });
+      const invalidRoleReq = httpMock.expectOne(`${environment.apiUrl}/auth/login`);
+      invalidRoleReq.flush({
+        token: createJwt({ exp: futureExp }),
+        user: { ...createMockUser(), role: 'owner' },
+      });
+      expect(invalidRoleError).toBeTruthy();
+      expect(service.getToken()).toBeNull();
+    });
+
+    it('writes user and expiresAt before token in setSession()', () => {
+      const futureExp = Math.floor(Date.now() / 1000) + 1800;
+      const token = createJwt({ exp: futureExp });
+      const user = createMockUser();
+      const setKeys: string[] = [];
+      vi.spyOn(service.localStorageService, 'setCustomToken').mockImplementation((key, value) => {
+        setKeys.push(key);
+        localStorage.setItem(key, value);
+      });
+
+      service.login({ email: 'test@example.com', password: 'secret' }).subscribe();
+      const req = httpMock.expectOne(`${environment.apiUrl}/auth/login`);
+      req.flush({ token, user });
+
+      expect(setKeys).toEqual(['user', 'expiresAt', 'token']);
+    });
   });
 
   describe('cross-tab storage synchronization', () => {

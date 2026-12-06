@@ -68,6 +68,12 @@ describe('ForgetPasswordComponent', () => {
 
   it('sets tokenInvalid=true when ?token= is missing', () => {
     expect(component.tokenInvalid).toBe(true);
+    const alert = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement | null;
+    const submitBtn = fixture.nativeElement.querySelector(
+      'button[type="submit"]',
+    ) as HTMLButtonElement | null;
+    expect(alert?.textContent).toContain('This password reset link is invalid or has expired.');
+    expect(submitBtn?.disabled).toBe(true);
   });
 
   it('handles malformed ?token= without throwing and sets tokenInvalid=true', () => {

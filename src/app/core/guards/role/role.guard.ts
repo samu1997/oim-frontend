@@ -1,15 +1,20 @@
-import { inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { inject, PLATFORM_ID } from '@angular/core';
 import { CanActivateFn, CanMatchFn, Data, Router, UrlTree } from '@angular/router';
 import { AuthService } from '../../services/auth/auth.service';
 
 const DEFAULT_ALLOWED_ROLES: readonly string[] = ['admin', 'superAdmin'];
 
 function checkRole(data: Data | undefined): boolean | UrlTree {
+  if (!isPlatformBrowser(inject(PLATFORM_ID))) {
+    return false;
+  }
+
   const authService = inject(AuthService);
   const router = inject(Router);
   const user = authService.currentUser;
 
-  if (!user) {
+  if (!user || authService.isTokenExpired()) {
     return router.createUrlTree(['/auth/login']);
   }
 

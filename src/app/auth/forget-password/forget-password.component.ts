@@ -108,7 +108,7 @@ export class ForgetPasswordComponent implements OnInit {
         .activate({
           activationToken: this.token,
           password: this.resetPasswordForm.value.password,
-          email: this.resetPasswordForm.value.email,
+          email: this.userEmail ?? '',
         })
         .subscribe({
           next: data => {

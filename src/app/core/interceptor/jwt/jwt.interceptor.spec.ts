@@ -77,6 +77,18 @@ describe('jwtInterceptor', () => {
     activateReq.flush({});
   });
 
+  it('does not attach Authorization header to lookalike origin sharing apiUrl prefix', () => {
+    const token = createJwt({ exp: Math.floor(Date.now() / 1000) + 3600 });
+    authServiceMock.getToken.mockReturnValue(token);
+
+    const lookalikeUrl = `${environment.apiUrl}.evil.com/collect`;
+    http.get(lookalikeUrl).subscribe();
+
+    const req = httpMock.expectOne(lookalikeUrl);
+    expect(req.request.headers.has('Authorization')).toBe(false);
+    req.flush({});
+  });
+
   it('does not attach Authorization header when token is expired', () => {
     const expiredToken = createJwt({ exp: Math.floor(Date.now() / 1000) - 60 });
     authServiceMock.getToken.mockReturnValue(expiredToken);

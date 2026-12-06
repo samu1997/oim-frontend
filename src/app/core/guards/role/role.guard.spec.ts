@@ -11,6 +11,7 @@ import {
   UrlSegment,
   UrlTree,
 } from '@angular/router';
+import { vi } from 'vitest';
 
 import { User } from '../../models/user.model';
 import { AuthService } from '../../services/auth/auth.service';
@@ -27,7 +28,10 @@ describe('roleGuard & roleMatchGuard', () => {
   const mockSegments: UrlSegment[] = [];
   const mockMatchSnapshot = {} as Parameters<CanMatchFn>[2];
 
-  let authServiceMock: { currentUser: User | null };
+  let authServiceMock: {
+    currentUser: User | null;
+    isTokenExpired: ReturnType<typeof vi.fn>;
+  };
 
   function makeUser(role: User['role']): User {
     return {
@@ -48,8 +52,11 @@ describe('roleGuard & roleMatchGuard', () => {
     return { path: 'admin', data };
   }
 
-  function setup(currentUser: User | null): Router {
-    authServiceMock = { currentUser };
+  function setup(currentUser: User | null, tokenExpired = false): Router {
+    authServiceMock = {
+      currentUser,
+      isTokenExpired: vi.fn(() => tokenExpired),
+    };
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: AuthService, useValue: authServiceMock }],
     });
@@ -106,6 +113,18 @@ describe('roleGuard & roleMatchGuard', () => {
 
     it('redirects unauthenticated users (null currentUser) to /auth/login', () => {
       const router = setup(null);
+
+      const result = executeActivateGuard(
+        makeActivatedRoute({ roles: ['admin', 'superAdmin'] }),
+        mockState,
+      );
+
+      expect(result instanceof UrlTree).toBe(true);
+      expect(router.serializeUrl(result as UrlTree)).toBe('/auth/login');
+    });
+
+    it('redirects to /auth/login when token is expired even if currentUser is present', () => {
+      const router = setup(makeUser('admin'), true);
 
       const result = executeActivateGuard(
         makeActivatedRoute({ roles: ['admin', 'superAdmin'] }),

@@ -88,7 +88,11 @@ export class AuthService implements OnDestroy {
   login(data: { email: string; password: string }): Observable<{ token: string; user: User }> {
     return this.http.post<{ token: string; user: User }>(`${this.apiUrl}/login`, data).pipe(
       tap(response => {
-        if (!response?.token || !response?.user) {
+        if (
+          !response?.token ||
+          !this.isValidUser(response?.user) ||
+          this.isTokenExpired(response.token)
+        ) {
           throw new Error('Invalid login response');
         }
         this.setSession(response);
@@ -167,12 +171,18 @@ export class AuthService implements OnDestroy {
   }
 
   private isValidUser(value: unknown): value is User {
+    if (typeof value !== 'object' || value === null) {
+      return false;
+    }
+    const candidate = value as User;
+    const validRoles: readonly string[] = ['admin', 'employee', 'superAdmin'];
     return (
-      typeof value === 'object' &&
-      value !== null &&
-      typeof (value as User)._id === 'string' &&
-      typeof (value as User).email === 'string' &&
-      typeof (value as User).role === 'string'
+      typeof candidate._id === 'string' &&
+      candidate._id.trim().length > 0 &&
+      typeof candidate.email === 'string' &&
+      candidate.email.trim().length > 0 &&
+      typeof candidate.role === 'string' &&
+      validRoles.includes(candidate.role)
     );
   }
 
@@ -187,8 +197,8 @@ export class AuthService implements OnDestroy {
       expiresAt = Date.now();
     }
 
-    this.localStorageService.setCustomToken('token', authResult.token);
     this.localStorageService.setCustomToken('user', JSON.stringify(authResult.user));
     this.localStorageService.setCustomToken('expiresAt', expiresAt.toString());
+    this.localStorageService.setCustomToken('token', authResult.token);
   }
 }
