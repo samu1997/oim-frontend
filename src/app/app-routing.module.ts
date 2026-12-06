@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth/auth.guard';
 import { authenticatedGuard } from './core/guards/authenticated/authenticated.guard';
+import { roleGuard, roleMatchGuard } from './core/guards/role/role.guard';
 
 const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
@@ -27,7 +28,9 @@ const routes: Routes = [
   },
   {
     path: 'admin',
-    canActivate: [authenticatedGuard],
+    canMatch: [roleMatchGuard],
+    canActivate: [authenticatedGuard, roleGuard],
+    data: { roles: ['admin', 'superAdmin'] },
     loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
   },
   { path: '**', redirectTo: 'dashboard' }, // Catch-all route
