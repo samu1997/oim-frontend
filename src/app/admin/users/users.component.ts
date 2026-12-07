@@ -1,16 +1,17 @@
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { User } from '../../core/models/user.model';
+import { User, UserRole } from '../../core/models/user.model';
 import { Order } from '../../core/models/order.model';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { UserService } from '../../core/services/user/user.service';
 import { OrderService } from '../../core/services/order/order-service.service';
+
+const ALL_ROLES: readonly UserRole[] = ['employee', 'manager', 'warehouse', 'admin', 'superAdmin'];
 
 @Component({
   selector: 'app-users',
@@ -23,23 +24,42 @@ export class UsersComponent implements OnInit {
   users: User[] = [];
   dataSource = new MatTableDataSource<User>([]);
   selectedUser: User | null = null;
+  selectedUserIds = new Set<string>();
   userOrders: Order[] = [];
   userOrdersLoading = false;
   updateRoleForm: FormGroup;
+  inviteForm: FormGroup;
+  bulkRole: UserRole = 'employee';
+  roleFilter: UserRole | '' = '';
+  searchText = '';
+  includeInactive = false;
+  showInvitePanel = false;
   isLoading = true;
   isUpdating = false;
-  displayedColumns: string[] = ['name', 'email', 'role', 'department', 'createdAt', 'actions'];
+  isInviting = false;
+
+  readonly allRoles = ALL_ROLES;
+  roleCounts: Record<UserRole, number> = {
+    employee: 0,
+    manager: 0,
+    warehouse: 0,
+    admin: 0,
+    superAdmin: 0,
+  };
+
+  displayedColumns: string[] = [
+    'select',
+    'name',
+    'email',
+    'role',
+    'department',
+    'status',
+    'createdAt',
+    'actions',
+  ];
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
-
-  // Profile avatars for random assignment
-  profileAvatars = [
-    'https://images.unsplash.com/photo-1438761681033-6461ffad8d80',
-    'https://images.unsplash.com/photo-1544724107-6d5c4caaff30',
-    'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e',
-    'https://images.unsplash.com/photo-1568602471122-7832951cc4c5',
-  ];
 
   constructor(
     private authService: AuthService,
@@ -47,34 +67,54 @@ export class UsersComponent implements OnInit {
     private orderService: OrderService,
     private formBuilder: FormBuilder,
     private snackBar: MatSnackBar,
-    private router: Router,
   ) {
     this.updateRoleForm = this.formBuilder.group({
       role: ['', Validators.required],
     });
+    this.inviteForm = this.formBuilder.group({
+      name: ['', [Validators.required, Validators.maxLength(100)]],
+      email: ['', [Validators.required, Validators.email]],
+      role: ['employee', Validators.required],
+      department: ['', [Validators.required, Validators.maxLength(80)]],
+    });
   }
 
   ngOnInit(): void {
+    this.dataSource.filterPredicate = (user: User, rawFilter: string): boolean => {
+      const term = rawFilter.trim().toLowerCase();
+      const matchesText =
+        !term ||
+        user.name.toLowerCase().includes(term) ||
+        user.email.toLowerCase().includes(term) ||
+        (user.department ?? '').toLowerCase().includes(term);
+      const matchesRole = !this.roleFilter || user.role === this.roleFilter;
+      const matchesActive = this.includeInactive || user.isActive !== false;
+      return matchesText && matchesRole && matchesActive;
+    };
     this.loadUsers();
   }
 
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
 
+  get assignableRoles(): UserRole[] {
+    if (this.authService.currentUser?.role === 'superAdmin') {
+      return [...ALL_ROLES];
+    }
+    return ALL_ROLES.filter(role => role !== 'superAdmin');
+  }
+
   loadUsers(): void {
     this.isLoading = true;
-    this.userService.getAllUsers().subscribe({
+    this.userService.getAllUsers({ includeInactive: this.includeInactive }).subscribe({
       next: users => {
-        // Assign random profile images for visualization
-        this.users = users.map(user => ({
-          ...user,
-          profileImage:
-            user.profileImage ||
-            this.profileAvatars[Math.floor(Math.random() * this.profileAvatars.length)],
-        }));
+        this.users = users;
+        this.recomputeRoleCounts();
         this.dataSource.data = this.users;
+        this.refreshTableFilter();
+        this.selectedUserIds.clear();
         this.isLoading = false;
       },
       error: error => {
@@ -83,6 +123,22 @@ export class UsersComponent implements OnInit {
         this.isLoading = false;
       },
     });
+  }
+
+  private recomputeRoleCounts(): void {
+    const counts: Record<UserRole, number> = {
+      employee: 0,
+      manager: 0,
+      warehouse: 0,
+      admin: 0,
+      superAdmin: 0,
+    };
+    for (const user of this.users) {
+      if (user.isActive !== false && user.role in counts) {
+        counts[user.role] += 1;
+      }
+    }
+    this.roleCounts = counts;
   }
 
   selectUser(user: User): void {
@@ -112,10 +168,61 @@ export class UsersComponent implements OnInit {
     if (!target) {
       return false;
     }
+    if (target._id === this.authService.currentUser?._id) {
+      return false;
+    }
     if (target.role === 'superAdmin') {
       return this.authService.currentUser?.role === 'superAdmin';
     }
     return this.authService.isAdmin();
+  }
+
+  toggleUserSelection(user: User): void {
+    if (!this.canEditUserRole(user)) {
+      return;
+    }
+    if (this.selectedUserIds.has(user._id)) {
+      this.selectedUserIds.delete(user._id);
+    } else {
+      this.selectedUserIds.add(user._id);
+    }
+  }
+
+  toggleSelectAllEditable(): void {
+    const editable = this.dataSource.filteredData.filter(u => this.canEditUserRole(u));
+    const allSelected = editable.length > 0 && editable.every(u => this.selectedUserIds.has(u._id));
+    if (allSelected) {
+      editable.forEach(u => this.selectedUserIds.delete(u._id));
+    } else {
+      editable.forEach(u => this.selectedUserIds.add(u._id));
+    }
+  }
+
+  isAllEditableSelected(): boolean {
+    const editable = this.dataSource.filteredData.filter(u => this.canEditUserRole(u));
+    return editable.length > 0 && editable.every(u => this.selectedUserIds.has(u._id));
+  }
+
+  applyBulkRoleUpdate(): void {
+    const ids = Array.from(this.selectedUserIds);
+    if (ids.length === 0) {
+      return;
+    }
+    this.isUpdating = true;
+    this.userService.bulkUpdateRoles(ids, this.bulkRole).subscribe({
+      next: result => {
+        const updatedMap = new Map(result.updated.map(u => [u._id, u]));
+        this.users = this.users.map(u => updatedMap.get(u._id) ?? u);
+        this.recomputeRoleCounts();
+        this.dataSource.data = [...this.users];
+        this.selectedUserIds.clear();
+        this.isUpdating = false;
+      },
+      error: () => {
+        this.isUpdating = false;
+        this.snackBar.open('Bulk role update failed', 'Close', { duration: 3000 });
+      },
+    });
   }
 
   updateRole(): void {
@@ -127,29 +234,76 @@ export class UsersComponent implements OnInit {
       return;
     }
 
-    const newRole = this.updateRoleForm.value.role;
+    const newRole = this.updateRoleForm.value.role as UserRole;
     this.isUpdating = true;
 
     this.userService.updateUserRole(this.selectedUser._id, newRole).subscribe({
       next: updatedUser => {
-        // Update user in the data source
         const index = this.users.findIndex(u => u._id === updatedUser._id);
         if (index !== -1) {
           this.users[index] = {
+            ...this.users[index],
             ...updatedUser,
-            profileImage: this.users[index].profileImage,
           };
-          this.dataSource.data = [...this.users]; // Trigger refresh
+          this.recomputeRoleCounts();
+          this.dataSource.data = [...this.users];
         }
 
         this.isUpdating = false;
-        this.selectedUser = null; // Close the detail view
-        this.snackBar.open(`User role updated to ${updatedUser.role}`, 'Close', { duration: 3000 });
+        this.selectedUser = null;
       },
       error: error => {
         console.error('Error updating user role:', error);
         this.isUpdating = false;
         this.snackBar.open('Failed to update user role', 'Close', { duration: 3000 });
+      },
+    });
+  }
+
+  toggleUserActive(user: User): void {
+    if (!this.canEditUserRole(user)) {
+      return;
+    }
+    const nextActive = user.isActive === false;
+    this.isUpdating = true;
+    this.userService.setUserStatus(user._id, nextActive).subscribe({
+      next: updatedUser => {
+        this.users = this.users.map(u =>
+          u._id === updatedUser._id ? { ...u, ...updatedUser } : u,
+        );
+        if (this.selectedUser?._id === updatedUser._id) {
+          this.selectedUser = { ...this.selectedUser, ...updatedUser };
+        }
+        this.recomputeRoleCounts();
+        this.dataSource.data = [...this.users];
+        this.refreshTableFilter();
+        this.isUpdating = false;
+      },
+      error: () => {
+        this.isUpdating = false;
+        this.snackBar.open('Failed to update user status', 'Close', { duration: 3000 });
+      },
+    });
+  }
+
+  submitInvite(): void {
+    if (this.inviteForm.invalid) {
+      return;
+    }
+    this.isInviting = true;
+    this.userService.inviteUser(this.inviteForm.value).subscribe({
+      next: created => {
+        this.users = [created, ...this.users];
+        this.recomputeRoleCounts();
+        this.dataSource.data = [...this.users];
+        this.refreshTableFilter();
+        this.inviteForm.reset({ role: 'employee' });
+        this.showInvitePanel = false;
+        this.isInviting = false;
+      },
+      error: () => {
+        this.isInviting = false;
+        this.snackBar.open('Failed to invite user', 'Close', { duration: 3000 });
       },
     });
   }
@@ -160,9 +314,23 @@ export class UsersComponent implements OnInit {
   }
 
   applyFilter(event: Event): void {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.searchText = (event.target as HTMLInputElement).value;
+    this.refreshTableFilter();
+  }
 
+  onRoleFilterChange(role: UserRole | ''): void {
+    this.roleFilter = role;
+    this.refreshTableFilter();
+  }
+
+  onIncludeInactiveChange(checked: boolean): void {
+    this.includeInactive = checked;
+    this.loadUsers();
+  }
+
+  private refreshTableFilter(): void {
+    // MatTableDataSource only runs filterPredicate when filter is non-empty
+    this.dataSource.filter = this.searchText.trim() || ' ';
     if (this.dataSource.paginator) {
       this.dataSource.paginator.firstPage();
     }
@@ -176,26 +344,7 @@ export class UsersComponent implements OnInit {
     });
   }
 
-  getStatusClass(status: string): string {
-    switch (status) {
-      case 'pending':
-        return 'status-pending';
-      case 'approved':
-        return 'status-approved';
-      case 'rejected':
-        return 'status-rejected';
-      case 'delivered':
-        return 'status-delivered';
-      default:
-        return '';
-    }
-  }
-
-  getRoleClass(role: string): string {
-    return `role-${role}`;
-  }
-
-  addNewUser(): void {
-    this.router.navigate(['/admin/users/add']);
+  toggleInvitePanel(): void {
+    this.showInvitePanel = !this.showInvitePanel;
   }
 }

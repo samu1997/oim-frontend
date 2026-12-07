@@ -1,0 +1,80 @@
+<div class="oim-page">
+  <div class="oim-page-header">
+    <div class="oim-page-header__copy">
+      <h1>Audit Log</h1>
+      <p>Track role assignments, user invites/deactivations, quota edits, and stock adjustments.</p>
+    </div>
+  </div>
+
+  <form [formGroup]="filterForm" (ngSubmit)="loadLogs()" class="oim-filter-bar audit-filters">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Category</mat-label>
+      <mat-select formControlName="category">
+        <mat-option value="">All Categories</mat-option>
+        @for (cat of categories; track cat) {
+          <mat-option [value]="cat">{{ cat | titlecase }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>From Date</mat-label>
+      <input matInput type="date" formControlName="startDate" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>To Date</mat-label>
+      <input matInput type="date" formControlName="endDate" />
+    </mat-form-field>
+
+    <button type="submit" mat-raised-button color="primary">Apply</button>
+    <button type="button" mat-stroked-button (click)="resetFilters()">Reset</button>
+  </form>
+
+  @if (isLoading) {
+    <div class="oim-skeleton-panel" role="status" aria-label="Loading audit log">
+      <div class="oim-skel-row">
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+      </div>
+    </div>
+  }
+
+  @if (!isLoading && entries.length === 0) {
+    <div class="oim-empty">
+      <h2>No Audit Events</h2>
+      <p>No recorded governance or stock events match the selected filters.</p>
+    </div>
+  }
+
+  @if (!isLoading && entries.length > 0) {
+    <div class="oim-panel">
+      <div class="oim-table-wrap">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Category</th>
+              <th>Action</th>
+              <th>Actor</th>
+              <th>Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of entries; track entry._id) {
+              <tr>
+                <td class="measured">{{ entry.createdAt | date: 'medium' }}</td>
+                <td>
+                  <span class="oim-chip">{{ entry.category | titlecase }}</span>
+                </td>
+                <td>{{ entry.action }}</td>
+                <td>{{ entry.actorName }}</td>
+                <td>{{ entry.targetLabel }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

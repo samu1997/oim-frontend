@@ -61,6 +61,7 @@ describe('DashboardComponent with Angular 22 AppModule bootstrap providers', () 
     await new Promise<void>(resolve => {
       ngZone.run(() => {
         setTimeout(() => {
+          httpMock.expectOne(req => req.url.includes('/analytics/dashboard')).flush({});
           httpMock.expectOne(req => req.url.includes('/orders/my-orders')).flush([]);
           httpMock.expectOne(req => req.url.includes('/inventory')).flush([]);
           resolve();

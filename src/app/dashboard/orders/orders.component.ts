@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { OrderService } from '../../core/services/order/order-service.service';
@@ -53,6 +53,7 @@ export class OrdersComponent {
     private orderService: OrderService,
     private authService: AuthService,
     private route: ActivatedRoute,
+    private router: Router,
     private snackBar: MatSnackBar,
   ) {}
 
@@ -156,6 +157,11 @@ export class OrdersComponent {
     }
 
     return stepIndex <= orderStatusIndex;
+  }
+
+  orderAgain(order: Order): void {
+    this.orderService.reorderToCart(order);
+    this.router.navigate(['/dashboard/cart']);
   }
 
   formatDate(date: Date): string {

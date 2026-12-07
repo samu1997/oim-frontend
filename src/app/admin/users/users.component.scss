@@ -4,8 +4,89 @@
   white-space: nowrap;
 }
 
+.invite-panel {
+  margin-bottom: var(--space-lg);
+}
+
+.invite-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.invite-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+.role-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.role-stat-card {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--dur-fast) var(--ease-out);
+
+  &.active,
+  &:hover {
+    border-color: var(--color-accent);
+  }
+}
+
+.role-stat-label {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.role-stat-count {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.users-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
 .search-field {
-  width: min(440px, 100%);
+  width: min(380px, 100%);
+}
+
+.role-filter-field {
+  width: min(200px, 100%);
+}
+
+.bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.bulk-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
 }
 
 .user-detail-view {
@@ -66,6 +147,7 @@
 
 .detail-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-xs);
 }
@@ -118,6 +200,6 @@
 
 @media (max-width: 60rem) {
   .user-detail-view {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

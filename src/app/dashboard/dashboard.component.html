@@ -63,6 +63,137 @@
         </button>
       </section>
 
+      <!-- Role-Tailored Insights Strip -->
+      @if (analytics) {
+        <section class="insights-grid" aria-label="Role insights">
+          <!-- Monthly Trend SVG Bar Chart (Admin & Manager) -->
+          @if ((isAdmin || isManager) && trendPoints.length > 0) {
+            <article class="oim-panel insight-card">
+              <div class="oim-panel__head">
+                <h2>{{ isManager ? 'Department Monthly Burn' : 'Monthly Order Trend' }}</h2>
+                @if (isAdmin || isManager) {
+                  <button type="button" mat-button (click)="navigateTo('/dashboard/reports')">
+                    Reports
+                  </button>
+                }
+              </div>
+              <div class="oim-panel__body">
+                <svg
+                  class="trend-svg"
+                  viewBox="0 0 360 120"
+                  role="img"
+                  aria-label="Monthly item volume chart"
+                >
+                  @for (point of trendPoints; track point.month; let i = $index) {
+                    <rect
+                      [attr.x]="i * 56 + 12"
+                      [attr.y]="100 - trendBarHeight(point, maxTrendItems)"
+                      width="36"
+                      [attr.height]="trendBarHeight(point, maxTrendItems)"
+                      rx="3"
+                      class="trend-bar"
+                    />
+                    <text [attr.x]="i * 56 + 30" y="115" text-anchor="middle" class="trend-label">
+                      {{ point.month }}
+                    </text>
+                  }
+                </svg>
+              </div>
+            </article>
+          }
+
+          <!-- Category Stock Breakdown (Admin & Warehouse) -->
+          @if ((isAdmin || isWarehouse) && (analytics.categoryBreakdown?.length ?? 0) > 0) {
+            <article class="oim-panel insight-card">
+              <div class="oim-panel__head">
+                <h2>Category Stock Health</h2>
+                <button type="button" mat-button (click)="navigateTo('/inventory')">
+                  Inventory
+                </button>
+              </div>
+              <div class="oim-panel__body breakdown-list">
+                @for (cat of analytics.categoryBreakdown ?? []; track cat.category) {
+                  <div class="breakdown-row">
+                    <div class="breakdown-meta">
+                      <span>{{ cat.category }}</span>
+                      <span class="measured">
+                        {{ cat.totalItems }} total · {{ cat.lowCount }} low · {{ cat.outCount }} out
+                      </span>
+                    </div>
+                    <mat-progress-bar
+                      mode="determinate"
+                      [value]="
+                        cat.totalItems > 0
+                          ? ((cat.totalItems - cat.outCount - cat.lowCount) / cat.totalItems) * 100
+                          : 100
+                      "
+                    ></mat-progress-bar>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+
+          <!-- Department Quota Gauge (Employee & Manager) -->
+          @if (analytics.departmentQuota) {
+            <article class="oim-panel insight-card">
+              <div class="oim-panel__head">
+                <h2>{{ analytics.departmentQuota.department }} Monthly Quota</h2>
+                <span class="measured">
+                  {{ analytics.departmentQuota.used }} / {{ analytics.departmentQuota.limit }}
+                </span>
+              </div>
+              <div class="oim-panel__body">
+                <mat-progress-bar
+                  mode="determinate"
+                  [value]="
+                    quotaPercent(analytics.departmentQuota.used, analytics.departmentQuota.limit)
+                  "
+                  [color]="
+                    analytics.departmentQuota.used > analytics.departmentQuota.limit
+                      ? 'warn'
+                      : 'primary'
+                  "
+                ></mat-progress-bar>
+                @if (analytics.avgApprovalHours !== undefined) {
+                  <p class="insight-sub measured">
+                    Avg. approval turnaround: {{ analytics.avgApprovalHours }}h
+                  </p>
+                }
+              </div>
+            </article>
+          }
+
+          <!-- Warehouse Fulfillment Snapshot -->
+          @if (isWarehouse) {
+            <article class="oim-panel insight-card">
+              <div class="oim-panel__head">
+                <h2>Warehouse Queue</h2>
+                <button type="button" mat-button (click)="navigateTo('/admin/orders')">
+                  Pick Lists
+                </button>
+              </div>
+              <div class="oim-panel__body">
+                <dl class="oim-dl">
+                  <div>
+                    <dt>Out of Stock</dt>
+                    <dd class="measured">{{ analytics.outOfStockCount ?? 0 }}</dd>
+                  </div>
+                  <div>
+                    <dt>Awaiting Delivery</dt>
+                    <dd class="measured">{{ analytics.approvedAwaitingDeliveryCount ?? 0 }}</dd>
+                  </div>
+                  <div>
+                    <dt>Recent Adjustments</dt>
+                    <dd class="measured">{{ analytics.recentAdjustmentsCount ?? 0 }}</dd>
+                  </div>
+                </dl>
+              </div>
+            </article>
+          }
+        </section>
+      }
+
       <!-- Main Operations Ledger -->
       <div class="dashboard-widgets">
         <!-- Recent Orders -->

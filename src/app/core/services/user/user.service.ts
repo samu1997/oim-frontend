@@ -1,11 +1,18 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 
-import { User } from '../../models/user.model';
+import { BulkRoleUpdateResult, InviteUserPayload, User, UserRole } from '../../models/user.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { tap } from 'rxjs/operators';
 import { environment } from '../../../../environments/environments';
+
+export interface UserQueryFilter {
+  role?: UserRole | '';
+  department?: string;
+  search?: string;
+  includeInactive?: boolean;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -46,19 +53,78 @@ export class UserService {
   }
 
   // Admin methods
-  getAllUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.apiUrl);
+  getAllUsers(filter?: UserQueryFilter): Observable<User[]> {
+    let params = new HttpParams();
+    if (filter?.role) {
+      params = params.set('role', filter.role);
+    }
+    if (filter?.department?.trim()) {
+      params = params.set('department', filter.department.trim().slice(0, 100));
+    }
+    if (filter?.search?.trim()) {
+      params = params.set('search', filter.search.trim().slice(0, 100));
+    }
+    if (filter?.includeInactive !== undefined) {
+      params = params.set('includeInactive', String(filter.includeInactive));
+    }
+    return this.http.get<User[]>(this.apiUrl, { params });
   }
 
   getUserById(id: string): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/${id}`);
+    return this.http.get<User>(`${this.apiUrl}/${encodeURIComponent(id)}`);
   }
 
-  updateUserRole(userId: string, role: 'admin' | 'employee'): Observable<User> {
-    return this.http.put<User>(`${this.apiUrl}/${userId}/role`, { role }).pipe(
-      tap(response => {
+  updateUserRole(userId: string, role: UserRole): Observable<User> {
+    return this.http.put<User>(`${this.apiUrl}/${encodeURIComponent(userId)}/role`, { role }).pipe(
+      tap(() => {
         this.snackBar.open(`User role updated to ${role}`, 'Close', { duration: 3000 });
       }),
     );
+  }
+
+  bulkUpdateRoles(userIds: string[], role: UserRole): Observable<BulkRoleUpdateResult> {
+    const cleanIds = userIds.map(id => id.trim()).filter(Boolean);
+    if (cleanIds.length === 0) {
+      return throwError(() => new Error('Select at least one user'));
+    }
+    return this.http
+      .patch<BulkRoleUpdateResult>(`${this.apiUrl}/bulk-role`, {
+        userIds: cleanIds,
+        role,
+      })
+      .pipe(
+        tap(result => {
+          const count = result.updated?.length ?? 0;
+          this.snackBar.open(`Updated ${count} user role(s) to ${role}`, 'Close', {
+            duration: 3000,
+          });
+        }),
+      );
+  }
+
+  inviteUser(payload: InviteUserPayload): Observable<User> {
+    const cleanPayload: InviteUserPayload = {
+      name: payload.name.trim(),
+      email: payload.email.trim().toLowerCase(),
+      role: payload.role,
+      department: payload.department.trim(),
+    };
+    return this.http.post<User>(`${this.apiUrl}/invite`, cleanPayload).pipe(
+      tap(() => {
+        this.snackBar.open(`Invitation sent to ${cleanPayload.email}`, 'Close', { duration: 3000 });
+      }),
+    );
+  }
+
+  setUserStatus(userId: string, isActive: boolean): Observable<User> {
+    return this.http
+      .patch<User>(`${this.apiUrl}/${encodeURIComponent(userId)}/status`, { isActive })
+      .pipe(
+        tap(() => {
+          this.snackBar.open(isActive ? 'User reactivated' : 'User deactivated', 'Close', {
+            duration: 3000,
+          });
+        }),
+      );
   }
 }

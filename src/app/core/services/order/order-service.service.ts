@@ -6,7 +6,14 @@ import { tap } from 'rxjs/operators';
 
 import { MatSnackBar } from '@angular/material/snack-bar';
 
-import { Order, OrderFilter, CartItem } from '../../models/order.model';
+import {
+  BulkOrderStatusResult,
+  CartItem,
+  CreateSupplyKitPayload,
+  Order,
+  OrderFilter,
+  SupplyKit,
+} from '../../models/order.model';
 import { AuthService } from '../auth/auth.service';
 import { localStorageService } from '../common/localstorage';
 import { environment } from '../../../../environments/environments';
@@ -16,6 +23,7 @@ import { environment } from '../../../../environments/environments';
 })
 export class OrderService {
   private ordersUrl = `${environment.apiUrl}/orders`;
+  private supplyKitsUrl = `${environment.apiUrl}/supply-kits`;
   private currentUserId: string | null = null;
 
   // Cart management
@@ -145,7 +153,7 @@ export class OrderService {
   }
 
   getOrderById(id: string): Observable<Order> {
-    return this.http.get<Order>(`${this.ordersUrl}/${id}`);
+    return this.http.get<Order>(`${this.ordersUrl}/${encodeURIComponent(id)}`);
   }
 
   submitOrder(items: CartItem[], comments?: string): Observable<Order> {
@@ -178,11 +186,90 @@ export class OrderService {
   }
 
   updateOrderStatus(orderId: string, status: string, comments?: string): Observable<Order> {
-    return this.http.put<Order>(`${this.ordersUrl}/${orderId}/status`, { status, comments }).pipe(
-      tap(response => {
-        this.snackBar.open(`Order ${status} successfully`, 'Close', { duration: 3000 });
+    return this.http
+      .put<Order>(`${this.ordersUrl}/${encodeURIComponent(orderId)}/status`, { status, comments })
+      .pipe(
+        tap(() => {
+          this.snackBar.open(`Order ${status} successfully`, 'Close', { duration: 3000 });
+        }),
+      );
+  }
+
+  bulkUpdateOrderStatus(
+    orderIds: string[],
+    status: 'approved' | 'rejected' | 'delivered',
+    comments?: string,
+  ): Observable<BulkOrderStatusResult> {
+    const cleanIds = orderIds.map(id => id.trim()).filter(Boolean);
+    if (cleanIds.length === 0) {
+      return throwError(() => new Error('Select at least one order'));
+    }
+    const body = comments?.trim()
+      ? { orderIds: cleanIds, status, comments: comments.trim() }
+      : { orderIds: cleanIds, status };
+    return this.http.patch<BulkOrderStatusResult>(`${this.ordersUrl}/bulk-status`, body).pipe(
+      tap(res => {
+        const count = res.updated?.length ?? 0;
+        this.snackBar.open(`Updated ${count} order(s) to ${status}`, 'Close', { duration: 3000 });
       }),
     );
+  }
+
+  reorderToCart(order: Order): void {
+    for (const item of order.items) {
+      this.addToCart({
+        _id: item.inventoryItem,
+        inventoryItem: item.inventoryItem,
+        name: item.name,
+        description: '',
+        quantity: Math.max(1, Math.floor(item.quantity)),
+        unit: item.unit,
+      });
+    }
+  }
+
+  getSupplyKits(): Observable<SupplyKit[]> {
+    return this.http.get<SupplyKit[]>(this.supplyKitsUrl);
+  }
+
+  createSupplyKit(payload: CreateSupplyKitPayload): Observable<SupplyKit> {
+    const cleanPayload: CreateSupplyKitPayload = {
+      name: payload.name.trim(),
+      description: payload.description?.trim(),
+      scope: payload.scope,
+      items: payload.items.map(i => ({
+        inventoryItem: i.inventoryItem,
+        name: i.name,
+        quantity: Math.max(1, Math.floor(i.quantity)),
+        unit: i.unit,
+      })),
+    };
+    return this.http.post<SupplyKit>(this.supplyKitsUrl, cleanPayload).pipe(
+      tap(() => {
+        this.snackBar.open('Supply kit saved', 'Close', { duration: 3000 });
+      }),
+    );
+  }
+
+  deleteSupplyKit(id: string): Observable<unknown> {
+    return this.http.delete(`${this.supplyKitsUrl}/${encodeURIComponent(id)}`).pipe(
+      tap(() => {
+        this.snackBar.open('Supply kit deleted', 'Close', { duration: 3000 });
+      }),
+    );
+  }
+
+  applySupplyKitToCart(kit: SupplyKit): void {
+    for (const item of kit.items) {
+      this.addToCart({
+        _id: item.inventoryItem,
+        inventoryItem: item.inventoryItem,
+        name: item.name,
+        description: kit.description ?? '',
+        quantity: Math.max(1, Math.floor(item.quantity)),
+        unit: item.unit,
+      });
+    }
   }
 
   private getCartStorageKey(userId: string | null = this.currentUserId): string | null {

@@ -30,7 +30,7 @@ const routes: Routes = [
     path: 'admin',
     canMatch: [roleMatchGuard],
     canActivate: [authenticatedGuard, roleGuard],
-    data: { roles: ['admin', 'superAdmin'] },
+    data: { roles: ['admin', 'superAdmin', 'manager', 'warehouse'] },
     loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
   },
   { path: '**', redirectTo: 'dashboard' }, // Catch-all route

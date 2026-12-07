@@ -55,23 +55,54 @@
           routerLinkActive="active"
           (buttonClick)="navigateToPage('/dashboard/orders')"
         />
-        @if (isAdmin$ | async) {
+        @if (canManageOrders$ | async) {
           <app-button
             icon="supervisor_account"
             buttonStyle="mat-button"
-            label="Manage Orders"
+            label="Orders"
             [CSSClass]="isRouteActive('/admin/orders') ? 'nav-btn active' : 'nav-btn'"
             routerLinkActive="active"
             (buttonClick)="navigateToPage('/admin/orders')"
           />
           <app-button
-            icon="admin_panel_settings"
+            icon="assessment"
             buttonStyle="mat-button"
-            label="User Management"
-            [CSSClass]="isRouteActive('/admin/users') ? 'nav-btn active' : 'nav-btn'"
+            label="Reports"
+            [CSSClass]="isRouteActive('/dashboard/reports') ? 'nav-btn active' : 'nav-btn'"
             routerLinkActive="active"
-            (buttonClick)="navigateToPage('/admin/users')"
+            (buttonClick)="navigateToPage('/dashboard/reports')"
           />
+        }
+        @if (isAdmin$ | async) {
+          <button
+            mat-button
+            type="button"
+            [matMenuTriggerFor]="adminMenu"
+            class="nav-btn admin-menu-trigger"
+            [class.active]="
+              isRouteActive('/admin/users') ||
+              isRouteActive('/admin/quotas') ||
+              isRouteActive('/admin/audit')
+            "
+          >
+            <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+            <span>Admin</span>
+            <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
+          </button>
+          <mat-menu #adminMenu="matMenu">
+            <button mat-menu-item type="button" (click)="navigateToPage('/admin/users')">
+              <mat-icon aria-hidden="true">group</mat-icon>
+              <span>Users &amp; Roles</span>
+            </button>
+            <button mat-menu-item type="button" (click)="navigateToPage('/admin/quotas')">
+              <mat-icon aria-hidden="true">tune</mat-icon>
+              <span>Department Quotas</span>
+            </button>
+            <button mat-menu-item type="button" (click)="navigateToPage('/admin/audit')">
+              <mat-icon aria-hidden="true">receipt_long</mat-icon>
+              <span>Audit Log</span>
+            </button>
+          </mat-menu>
         }
       </div>
     </nav>
@@ -94,6 +125,42 @@
         }}</mat-icon>
         <span class="mode-label">{{ (themeMode$ | async) === 'dark' ? 'Paper' : 'Graphite' }}</span>
       </button>
+
+      <button
+        mat-icon-button
+        type="button"
+        class="notif-btn"
+        [matMenuTriggerFor]="notifMenu"
+        aria-label="Notifications"
+        [matBadge]="(unreadCount$ | async) || null"
+        matBadgeColor="warn"
+        matBadgeSize="small"
+      >
+        <mat-icon aria-hidden="true">notifications</mat-icon>
+      </button>
+
+      <mat-menu #notifMenu="matMenu">
+        <div class="notif-menu-head" (click)="$event.stopPropagation()">
+          <span>Notifications</span>
+          @if (((unreadCount$ | async) ?? 0) > 0) {
+            <button mat-button type="button" (click)="markAllNotificationsRead()">
+              Mark all read
+            </button>
+          }
+        </div>
+        @if (((notifications$ | async) ?? []).length === 0) {
+          <div mat-menu-item disabled>No notifications</div>
+        } @else {
+          @for (notif of (notifications$ | async) ?? []; track notif._id) {
+            <button mat-menu-item type="button" (click)="openNotification(notif)">
+              <mat-icon aria-hidden="true">
+                {{ notif.isRead ? 'notifications_none' : 'mark_email_unread' }}
+              </mat-icon>
+              <span>{{ notif.title }}</span>
+            </button>
+          }
+        }
+      </mat-menu>
 
       <a
         href="javascript:void(0)"
@@ -167,9 +234,9 @@
       routerLinkActive="active"
       (buttonClick)="navigateToPage('/dashboard/orders'); toggleMobileMenu()"
     />
-    @if (isAdmin$ | async) {
+    @if (canManageOrders$ | async) {
       <mat-divider></mat-divider>
-      <div class="nav-section-label">Admin</div>
+      <div class="nav-section-label">Operations</div>
       <app-button
         icon="supervisor_account"
         buttonStyle="mat-button"
@@ -179,12 +246,41 @@
         (buttonClick)="navigateToPage('/admin/orders'); toggleMobileMenu()"
       />
       <app-button
+        icon="assessment"
+        buttonStyle="mat-button"
+        label="Reports"
+        [CSSClass]="
+          isRouteActive('/dashboard/reports') ? 'mobile-nav-btn active' : 'mobile-nav-btn'
+        "
+        routerLinkActive="active"
+        (buttonClick)="navigateToPage('/dashboard/reports'); toggleMobileMenu()"
+      />
+    }
+    @if (isAdmin$ | async) {
+      <div class="nav-section-label">Admin</div>
+      <app-button
         icon="admin_panel_settings"
         buttonStyle="mat-button"
         label="User Management"
         [CSSClass]="isRouteActive('/admin/users') ? 'mobile-nav-btn active' : 'mobile-nav-btn'"
         routerLinkActive="active"
         (buttonClick)="navigateToPage('/admin/users'); toggleMobileMenu()"
+      />
+      <app-button
+        icon="tune"
+        buttonStyle="mat-button"
+        label="Quotas"
+        [CSSClass]="isRouteActive('/admin/quotas') ? 'mobile-nav-btn active' : 'mobile-nav-btn'"
+        routerLinkActive="active"
+        (buttonClick)="navigateToPage('/admin/quotas'); toggleMobileMenu()"
+      />
+      <app-button
+        icon="receipt_long"
+        buttonStyle="mat-button"
+        label="Audit Log"
+        [CSSClass]="isRouteActive('/admin/audit') ? 'mobile-nav-btn active' : 'mobile-nav-btn'"
+        routerLinkActive="active"
+        (buttonClick)="navigateToPage('/admin/audit'); toggleMobileMenu()"
       />
     }
     <mat-divider></mat-divider>

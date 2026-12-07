@@ -1,22 +1,89 @@
 <div class="oim-page role-management-container">
   <div class="oim-page-header">
     <div class="oim-page-header__copy">
-      <h1>User Management</h1>
-      <p>Inspect employee accounts, review order history, and manage admin access roles.</p>
+      <h1>User &amp; Role Management</h1>
+      <p>Inspect accounts, assign roles in bulk, invite teammates, and manage active access.</p>
     </div>
     <div class="oim-page-actions">
       <button
         type="button"
         mat-raised-button
         color="primary"
-        (click)="addNewUser()"
+        (click)="toggleInvitePanel()"
         class="add-btn"
       >
-        <mat-icon aria-hidden="true">person_add</mat-icon>
-        <span>Add New User</span>
+        <mat-icon aria-hidden="true">{{ showInvitePanel ? 'close' : 'person_add' }}</mat-icon>
+        <span>{{ showInvitePanel ? 'Close Invite' : 'Invite User' }}</span>
       </button>
     </div>
   </div>
+
+  <!-- Invite User Panel -->
+  @if (showInvitePanel) {
+    <section class="oim-panel invite-panel" aria-label="Invite new user">
+      <div class="oim-panel__head">
+        <h2>Invite User</h2>
+      </div>
+      <form
+        [formGroup]="inviteForm"
+        (ngSubmit)="submitInvite()"
+        class="oim-panel__body invite-form"
+      >
+        <mat-form-field appearance="outline">
+          <mat-label>Full Name</mat-label>
+          <input matInput formControlName="name" placeholder="Avery Chen" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Work Email</mat-label>
+          <input matInput type="email" formControlName="email" placeholder="avery@company.com" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Department</mat-label>
+          <input matInput formControlName="department" placeholder="Engineering" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Initial Role</mat-label>
+          <mat-select formControlName="role">
+            @for (role of assignableRoles; track role) {
+              <mat-option [value]="role">{{ role | titlecase }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <div class="invite-actions">
+          <button type="button" mat-stroked-button (click)="toggleInvitePanel()">Cancel</button>
+          <button
+            type="submit"
+            mat-raised-button
+            color="primary"
+            [disabled]="inviteForm.invalid || isInviting"
+          >
+            @if (isInviting) {
+              <mat-spinner diameter="18"></mat-spinner>
+            } @else {
+              <span>Send Invite</span>
+            }
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- Role Breakdown Summary Strip -->
+  @if (!isLoading) {
+    <section class="role-summary-grid" aria-label="Active role counts">
+      @for (role of allRoles; track role) {
+        <button
+          type="button"
+          class="role-stat-card"
+          [class.active]="roleFilter === role"
+          (click)="onRoleFilterChange(roleFilter === role ? '' : role)"
+        >
+          <span class="role-stat-label">{{ role | titlecase }}</span>
+          <span class="role-stat-count measured">{{ roleCounts[role] }}</span>
+        </button>
+      }
+    </section>
+  }
 
   <!-- Loading Skeleton -->
   @if (isLoading) {
@@ -75,6 +142,21 @@
                   </dd>
                 </div>
                 <div>
+                  <dt>Account status</dt>
+                  <dd>
+                    <span
+                      class="oim-chip"
+                      [ngClass]="
+                        selectedUser.isActive === false
+                          ? 'oim-chip--rejected'
+                          : 'oim-chip--approved'
+                      "
+                    >
+                      {{ selectedUser.isActive === false ? 'Inactive' : 'Active' }}
+                    </span>
+                  </dd>
+                </div>
+                <div>
                   <dt>Member since</dt>
                   <dd class="measured">{{ formatDate(selectedUser.createdAt) }}</dd>
                 </div>
@@ -86,12 +168,22 @@
                   <mat-form-field appearance="outline" class="role-field">
                     <mat-label>Role</mat-label>
                     <mat-select formControlName="role">
-                      <mat-option value="admin">Admin</mat-option>
-                      <mat-option value="employee">Employee</mat-option>
+                      @for (role of assignableRoles; track role) {
+                        <mat-option [value]="role">{{ role | titlecase }}</mat-option>
+                      }
                     </mat-select>
                   </mat-form-field>
 
                   <div class="detail-actions">
+                    <button
+                      type="button"
+                      mat-stroked-button
+                      color="warn"
+                      [disabled]="isUpdating"
+                      (click)="toggleUserActive(selectedUser)"
+                    >
+                      {{ selectedUser.isActive === false ? 'Reactivate User' : 'Deactivate User' }}
+                    </button>
                     <button type="button" mat-stroked-button (click)="cancelUpdate()">
                       Cancel
                     </button>
@@ -112,7 +204,10 @@
                   </div>
                 </form>
               } @else {
-                <p class="empty-copy">Only a Super Admin can modify a Super Admin's role.</p>
+                <p class="empty-copy">
+                  You cannot modify your own account or a Super Admin account without Super Admin
+                  privileges.
+                </p>
               }
             </div>
           </section>
@@ -157,7 +252,7 @@
       <!-- Users Table View -->
       @if (!selectedUser) {
         <div class="users-table-view">
-          <section class="oim-filter-bar" aria-label="Search users">
+          <section class="oim-filter-bar users-filter-bar" aria-label="Search and filter users">
             <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
               <mat-label>Search Users</mat-label>
               <input
@@ -167,19 +262,84 @@
               />
               <mat-icon matSuffix aria-hidden="true">search</mat-icon>
             </mat-form-field>
+
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="role-filter-field"
+            >
+              <mat-label>Filter by Role</mat-label>
+              <mat-select [value]="roleFilter" (selectionChange)="onRoleFilterChange($event.value)">
+                <mat-option value="">All Roles</mat-option>
+                @for (role of allRoles; track role) {
+                  <mat-option [value]="role">{{ role | titlecase }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-checkbox
+              [checked]="includeInactive"
+              (change)="onIncludeInactiveChange($event.checked)"
+            >
+              Show Inactive
+            </mat-checkbox>
           </section>
 
-          @if (dataSource.data.length === 0) {
+          <!-- Bulk Action Bar -->
+          @if (selectedUserIds.size > 0) {
+            <section class="oim-panel bulk-bar" aria-label="Bulk role assignment">
+              <span class="measured">{{ selectedUserIds.size }} user(s) selected</span>
+              <div class="bulk-controls">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Assign Role</mat-label>
+                  <mat-select [(value)]="bulkRole">
+                    @for (role of assignableRoles; track role) {
+                      <mat-option [value]="role">{{ role | titlecase }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <button
+                  type="button"
+                  mat-raised-button
+                  color="primary"
+                  [disabled]="isUpdating"
+                  (click)="applyBulkRoleUpdate()"
+                >
+                  Apply to Selected
+                </button>
+              </div>
+            </section>
+          }
+
+          @if (dataSource.filteredData.length === 0) {
             <div class="oim-empty">
               <h2>No Users Found</h2>
-              <p>No users in the directory match your search criteria.</p>
+              <p>No users in the directory match your current filters.</p>
             </div>
           }
 
-          @if (dataSource.data.length > 0) {
+          @if (dataSource.filteredData.length > 0) {
             <div class="oim-panel">
               <div class="oim-table-wrap">
                 <table mat-table [dataSource]="dataSource" matSort class="users-table">
+                  <ng-container matColumnDef="select">
+                    <th mat-header-cell *matHeaderCellDef>
+                      <mat-checkbox
+                        aria-label="Select all editable users"
+                        [checked]="isAllEditableSelected()"
+                        (change)="toggleSelectAllEditable()"
+                      ></mat-checkbox>
+                    </th>
+                    <td mat-cell *matCellDef="let user">
+                      <mat-checkbox
+                        [disabled]="!canEditUserRole(user)"
+                        [checked]="selectedUserIds.has(user._id)"
+                        (change)="toggleUserSelection(user)"
+                        [attr.aria-label]="'Select ' + user.name"
+                      ></mat-checkbox>
+                    </td>
+                  </ng-container>
+
                   <ng-container matColumnDef="name">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
                     <td mat-cell *matCellDef="let user">
@@ -210,6 +370,20 @@
                     <th mat-header-cell *matHeaderCellDef mat-sort-header>Department</th>
                     <td mat-cell *matCellDef="let user">
                       {{ user.department || 'Not specified' }}
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef>Status</th>
+                    <td mat-cell *matCellDef="let user">
+                      <span
+                        class="oim-chip"
+                        [ngClass]="
+                          user.isActive === false ? 'oim-chip--rejected' : 'oim-chip--approved'
+                        "
+                      >
+                        {{ user.isActive === false ? 'Inactive' : 'Active' }}
+                      </span>
                     </td>
                   </ng-container>
 

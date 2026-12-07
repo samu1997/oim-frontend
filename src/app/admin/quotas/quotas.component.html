@@ -1,0 +1,59 @@
+<div class="oim-page">
+  <div class="oim-page-header">
+    <div class="oim-page-header__copy">
+      <h1>Department Quotas</h1>
+      <p>
+        Configure monthly item limits per department (soft-warned on checkout and flagged in
+        approvals).
+      </p>
+    </div>
+  </div>
+
+  <section class="oim-panel quota-editor" aria-label="Set department quota">
+    <div class="oim-panel__head">
+      <h2>Set / Update Quota</h2>
+    </div>
+    <form [formGroup]="quotaForm" (ngSubmit)="saveQuota()" class="oim-panel__body quota-form">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Department</mat-label>
+        <input matInput formControlName="department" placeholder="Engineering" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Monthly Item Limit</mat-label>
+        <input matInput type="number" min="0" formControlName="monthlyItemLimit" />
+      </mat-form-field>
+      <button
+        type="submit"
+        mat-raised-button
+        color="primary"
+        [disabled]="quotaForm.invalid || isSaving"
+      >
+        Save Quota
+      </button>
+    </form>
+  </section>
+
+  @if (!isLoading && quotas.length > 0) {
+    <section class="quotas-grid" aria-label="Department usage">
+      @for (quota of quotas; track quota.department) {
+        <article class="oim-panel quota-card">
+          <div class="oim-panel__head">
+            <h3>{{ quota.department }}</h3>
+            <button type="button" mat-stroked-button (click)="editQuota(quota)">Edit</button>
+          </div>
+          <div class="oim-panel__body">
+            <div class="quota-numbers measured">
+              <span>{{ quota.usedThisMonth ?? 0 }} / {{ quota.monthlyItemLimit }} items</span>
+              <span>{{ usagePercent(quota) }}%</span>
+            </div>
+            <mat-progress-bar
+              mode="determinate"
+              [value]="usagePercent(quota)"
+              [color]="(quota.usedThisMonth ?? 0) > quota.monthlyItemLimit ? 'warn' : 'primary'"
+            ></mat-progress-bar>
+          </div>
+        </article>
+      }
+    </section>
+  }
+</div>

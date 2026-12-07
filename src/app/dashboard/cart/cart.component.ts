@@ -1,12 +1,15 @@
 import { Component, OnInit, Optional, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { CartItem } from '../../core/models/order.model';
+import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { CartItem, SupplyKit } from '../../core/models/order.model';
+import { DepartmentQuota } from '../../core/models/user.model';
 import { loadInventory } from '../../core/redux/actions/inventory.actions';
 import { InventoryState } from '../../core/redux/reducers/inventory.reducer';
+import { AuthService } from '../../core/services/auth/auth.service';
+import { GovernanceService } from '../../core/services/governance/governance.service';
 import { OrderService } from '../../core/services/order/order-service.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
@@ -22,10 +25,17 @@ export class CartComponent implements OnInit {
   cartItemsCount$: Observable<number>;
   cartTotal$: Observable<number>;
   checkoutForm: FormGroup;
+  kitForm: FormGroup;
   isSubmitting = false;
+  supplyKits: SupplyKit[] = [];
+  departmentQuota: DepartmentQuota | null = null;
+  showSaveKit = false;
+  isAdmin = false;
 
   constructor(
     private orderService: OrderService,
+    private authService: AuthService,
+    private governanceService: GovernanceService,
     private formBuilder: FormBuilder,
     private router: Router,
     private snackBar: MatSnackBar,
@@ -37,16 +47,94 @@ export class CartComponent implements OnInit {
       map(items => items.reduce((count, item) => count + item.quantity, 0)),
     );
 
-    this.cartTotal$ = this.cartItems$.pipe(
-      map(items => items.length), // Since we don't have price, just count unique items
-    );
+    this.cartTotal$ = this.cartItems$.pipe(map(items => items.length));
 
     this.checkoutForm = this.formBuilder.group({
       comments: [''],
     });
+
+    this.kitForm = this.formBuilder.group({
+      name: ['', [Validators.required, Validators.maxLength(80)]],
+      description: ['', [Validators.maxLength(200)]],
+      scope: ['personal'],
+    });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.isAdmin = this.authService.isAdmin();
+    this.loadSupplyKits();
+    this.loadDepartmentQuota();
+  }
+
+  private loadSupplyKits(): void {
+    this.orderService
+      .getSupplyKits()
+      .pipe(catchError(() => of([])))
+      .subscribe(kits => {
+        this.supplyKits = kits;
+      });
+  }
+
+  private loadDepartmentQuota(): void {
+    const dept = this.authService.currentUser?.department;
+    if (!dept) {
+      return;
+    }
+    this.governanceService
+      .getQuotas()
+      .pipe(catchError(() => of([])))
+      .subscribe(quotas => {
+        this.departmentQuota =
+          quotas.find(q => q.department.toLowerCase() === dept.toLowerCase()) ?? null;
+      });
+  }
+
+  isOverQuota(cartCount: number): boolean {
+    if (!this.departmentQuota || this.departmentQuota.monthlyItemLimit <= 0) {
+      return false;
+    }
+    const used = this.departmentQuota.usedThisMonth ?? 0;
+    return used + cartCount > this.departmentQuota.monthlyItemLimit;
+  }
+
+  applyKit(kit: SupplyKit): void {
+    this.orderService.applySupplyKitToCart(kit);
+  }
+
+  deleteKit(kit: SupplyKit): void {
+    this.orderService.deleteSupplyKit(kit._id).subscribe({
+      next: () => {
+        this.supplyKits = this.supplyKits.filter(k => k._id !== kit._id);
+      },
+    });
+  }
+
+  saveCurrentCartAsKit(): void {
+    const items = this.orderService.getCartItems();
+    if (this.kitForm.invalid || items.length === 0) {
+      return;
+    }
+    const { name, description, scope } = this.kitForm.value;
+    this.orderService
+      .createSupplyKit({
+        name,
+        description,
+        scope: this.isAdmin ? scope : 'personal',
+        items: items.map(i => ({
+          inventoryItem: i._id,
+          name: i.name,
+          quantity: i.quantity,
+          unit: i.unit,
+        })),
+      })
+      .subscribe({
+        next: created => {
+          this.supplyKits = [created, ...this.supplyKits];
+          this.kitForm.reset({ name: '', description: '', scope: 'personal' });
+          this.showSaveKit = false;
+        },
+      });
+  }
 
   updateQuantity(itemId: string, quantity: number): void {
     if (quantity <= 0) {
@@ -99,13 +187,9 @@ export class CartComponent implements OnInit {
         this.router.navigate(['/dashboard/orders']);
       },
       error: error => {
+        console.error('Order submission error:', error);
         this.isSubmitting = false;
-        console.error('Error submitting order:', error);
-        this.snackBar.open(
-          error.error?.message || 'Failed to submit order. Please try again.',
-          'Close',
-          { duration: 5000 },
-        );
+        this.snackBar.open('Failed to submit order', 'Close', { duration: 3000 });
       },
     });
   }

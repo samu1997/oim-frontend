@@ -13,6 +13,54 @@
   </div>
 
   <div class="cart-content">
+    <!-- Soft Department Quota Warning -->
+    @if (departmentQuota && isOverQuota((cartItemsCount$ | async) ?? 0)) {
+      <div class="oim-panel quota-warning-banner" role="alert">
+        <mat-icon aria-hidden="true">warning_amber</mat-icon>
+        <div>
+          <strong>Department Quota Warning:</strong>
+          <span>
+            {{ departmentQuota.department }} has used {{ departmentQuota.usedThisMonth ?? 0 }} of
+            {{ departmentQuota.monthlyItemLimit }} monthly items. Submitting this order will flag it
+            for manager/admin review.
+          </span>
+        </div>
+      </div>
+    }
+
+    <!-- Saved Supply Kits -->
+    @if (supplyKits.length > 0) {
+      <section class="oim-panel kits-panel" aria-label="Saved supply kits">
+        <div class="oim-panel__head">
+          <h2>Supply Kits</h2>
+        </div>
+        <div class="oim-panel__body kits-grid">
+          @for (kit of supplyKits; track kit._id) {
+            <div class="kit-card">
+              <div>
+                <strong>{{ kit.name }}</strong>
+                <span class="oim-chip">{{ kit.scope | titlecase }}</span>
+                <p class="kit-meta">{{ kit.items.length }} item(s)</p>
+              </div>
+              <div class="kit-actions">
+                <button type="button" mat-stroked-button (click)="applyKit(kit)">Add Kit</button>
+                @if (kit.scope === 'personal' || isAdmin) {
+                  <button
+                    type="button"
+                    mat-icon-button
+                    aria-label="Delete supply kit"
+                    (click)="deleteKit(kit)"
+                  >
+                    <mat-icon aria-hidden="true">delete</mat-icon>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
     <!-- Empty Cart -->
     @if ((cartItemsCount$ | async) === 0) {
       <div class="oim-empty">
@@ -122,6 +170,38 @@
                 ></textarea>
               </mat-form-field>
             </form>
+
+            <div class="checkout-actions">
+              <button type="button" mat-stroked-button (click)="showSaveKit = !showSaveKit">
+                {{ showSaveKit ? 'Cancel Kit' : 'Save Cart as Supply Kit' }}
+              </button>
+            </div>
+
+            @if (showSaveKit) {
+              <form [formGroup]="kitForm" (ngSubmit)="saveCurrentCartAsKit()" class="kit-save-form">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Kit Name</mat-label>
+                  <input matInput formControlName="name" placeholder="New Hire Desk Kit" />
+                </mat-form-field>
+                @if (isAdmin) {
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Visibility</mat-label>
+                    <mat-select formControlName="scope">
+                      <mat-option value="personal">Personal</mat-option>
+                      <mat-option value="org">Organization-wide</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                }
+                <button
+                  type="submit"
+                  mat-stroked-button
+                  color="primary"
+                  [disabled]="kitForm.invalid"
+                >
+                  Save Kit
+                </button>
+              </form>
+            }
 
             <button
               type="button"

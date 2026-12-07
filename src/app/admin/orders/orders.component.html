@@ -1,13 +1,59 @@
 <div class="oim-page admin-orders-container">
-  <div class="oim-page-header">
+  <div class="oim-page-header no-print">
     <div class="oim-page-header__copy">
       <h1>Manage Orders</h1>
-      <p>Filter department supply requests and update approval or delivery status.</p>
+      <p>Filter department supply requests, bulk approve/deliver, and print pick lists.</p>
     </div>
+    @if (canPrintPickList) {
+      <div class="oim-page-actions">
+        <button type="button" mat-stroked-button (click)="printPickList()">
+          <mat-icon aria-hidden="true">print</mat-icon>
+          <span>Print Pick List</span>
+        </button>
+      </div>
+    }
   </div>
 
+  <!-- Printable Pick List / Packing Slip -->
+  @if (pickListOrders.length > 0) {
+    <section class="print-only pick-list-sheet">
+      <header class="print-header">
+        <h1>Warehouse Pick List</h1>
+        <p>{{ pickListOrders.length }} order(s)</p>
+      </header>
+      @for (order of pickListOrders; track order._id) {
+        <article class="pick-slip-card">
+          <h3>
+            Order #{{ order._id.substring(0, 8) }} — {{ getUserName(order.userId, order.userName) }}
+            @if (order.department) {
+              ({{ order.department }})
+            }
+          </h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Picked</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of order.items; track item.inventoryItem) {
+                <tr>
+                  <td>{{ item.name }}</td>
+                  <td class="measured">{{ item.quantity }} {{ item.unit }}</td>
+                  <td>[ &nbsp; ]</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </article>
+      }
+    </section>
+  }
+
   <!-- Filter Bar -->
-  <section class="oim-filter-bar" aria-label="Filter orders">
+  <section class="oim-filter-bar no-print" aria-label="Filter orders">
     <form [formGroup]="filterForm" class="filter-form">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Status</mat-label>
@@ -178,7 +224,43 @@
 
       <!-- Orders Table View -->
       @if (!selectedOrder) {
-        <div class="orders-table-view">
+        <div class="orders-table-view no-print">
+          @if (selectedOrderIds.size > 0) {
+            <section class="oim-panel bulk-orders-bar" aria-label="Bulk order actions">
+              <span class="measured">{{ selectedOrderIds.size }} order(s) selected</span>
+              <div class="bulk-order-actions">
+                <button
+                  type="button"
+                  mat-stroked-button
+                  color="primary"
+                  [disabled]="isUpdating"
+                  (click)="applyBulkStatus('approved')"
+                >
+                  Approve Selected
+                </button>
+                <button
+                  type="button"
+                  mat-stroked-button
+                  color="warn"
+                  [disabled]="isUpdating"
+                  (click)="applyBulkStatus('rejected')"
+                >
+                  Reject Selected
+                </button>
+                @if (canPrintPickList) {
+                  <button
+                    type="button"
+                    mat-raised-button
+                    color="primary"
+                    [disabled]="isUpdating"
+                    (click)="applyBulkStatus('delivered')"
+                  >
+                    Mark Delivered
+                  </button>
+                }
+              </div>
+            </section>
+          }
           @if (dataSource.data.length === 0) {
             <div class="oim-empty">
               <h2>No Orders Found</h2>
@@ -195,6 +277,23 @@
             <div class="oim-panel">
               <div class="oim-table-wrap">
                 <table mat-table [dataSource]="dataSource" matSort class="orders-table">
+                  <ng-container matColumnDef="select">
+                    <th mat-header-cell *matHeaderCellDef>
+                      <mat-checkbox
+                        aria-label="Select all orders"
+                        [checked]="isAllOrdersSelected()"
+                        (change)="toggleSelectAllOrders()"
+                      ></mat-checkbox>
+                    </th>
+                    <td mat-cell *matCellDef="let order">
+                      <mat-checkbox
+                        [checked]="selectedOrderIds.has(order._id)"
+                        (change)="toggleOrderSelection(order)"
+                        [attr.aria-label]="'Select order ' + order._id"
+                      ></mat-checkbox>
+                    </td>
+                  </ng-container>
+
                   <ng-container matColumnDef="id">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header>Order ID</th>
                     <td mat-cell *matCellDef="let order" class="measured">
@@ -214,7 +313,9 @@
 
                   <ng-container matColumnDef="user">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header>Employee</th>
-                    <td mat-cell *matCellDef="let order">{{ getUserName(order.userId) }}</td>
+                    <td mat-cell *matCellDef="let order">
+                      {{ getUserName(order.userId, order.userName) }}
+                    </td>
                   </ng-container>
 
                   <ng-container matColumnDef="items">
@@ -254,6 +355,9 @@
                       <span class="oim-chip" [ngClass]="'oim-chip--' + order.status">
                         {{ order.status | titlecase }}
                       </span>
+                      @if (order.quotaExceeded) {
+                        <span class="oim-chip oim-chip--low">Quota Exceeded</span>
+                      }
                     </td>
                   </ng-container>
 

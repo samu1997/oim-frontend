@@ -79,9 +79,15 @@
                       Order #{{ selectedOrder._id.substring(0, 8) }}
                     </span>
                   </div>
-                  <span class="oim-chip" [ngClass]="'oim-chip--' + selectedOrder.status">
-                    {{ selectedOrder.status | titlecase }}
-                  </span>
+                  <div class="order-head-actions">
+                    <span class="oim-chip" [ngClass]="'oim-chip--' + selectedOrder.status">
+                      {{ selectedOrder.status | titlecase }}
+                    </span>
+                    <button type="button" mat-stroked-button (click)="orderAgain(selectedOrder)">
+                      <mat-icon aria-hidden="true">replay</mat-icon>
+                      <span>Order Again</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div class="oim-panel__body">

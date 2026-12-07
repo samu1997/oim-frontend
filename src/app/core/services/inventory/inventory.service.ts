@@ -5,7 +5,12 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
-import { InventoryItem, InventoryFilter } from '../../models/inventory.model';
+import {
+  InventoryFilter,
+  InventoryItem,
+  StockAdjustment,
+  StockAdjustmentPayload,
+} from '../../models/inventory.model';
 import { environment } from '../../../../environments/environments';
 
 @Injectable({
@@ -19,19 +24,26 @@ export class InventoryService {
     private snackBar: MatSnackBar,
   ) {}
 
-  getInventoryItems(filter?: InventoryFilter): Observable<InventoryItem[]> {
+  private buildFilterParams(filter?: InventoryFilter, includePagination = true): HttpParams {
     let params = new HttpParams();
+    if (!filter) {
+      return params;
+    }
 
-    if (filter) {
-      if (typeof filter.search === 'string' && filter.search.trim().length > 0) {
-        params = params.set('search', filter.search.trim().slice(0, 100));
-      }
-      if (typeof filter.category === 'string' && filter.category.trim().length > 0) {
-        params = params.set('category', filter.category.trim());
-      }
-      if (filter.status) {
-        params = params.set('status', filter.status);
-      }
+    if (typeof filter.search === 'string' && filter.search.trim().length > 0) {
+      params = params.set('search', filter.search.trim().slice(0, 100));
+    }
+    if (typeof filter.category === 'string' && filter.category.trim().length > 0) {
+      params = params.set('category', filter.category.trim());
+    }
+    if (filter.status) {
+      params = params.set('status', filter.status);
+    }
+    if (typeof filter.location === 'string' && filter.location.trim().length > 0) {
+      params = params.set('location', filter.location.trim().slice(0, 100));
+    }
+
+    if (includePagination) {
       if (typeof filter.page === 'number' && Number.isInteger(filter.page) && filter.page >= 1) {
         params = params.set('page', String(filter.page));
       }
@@ -41,11 +53,21 @@ export class InventoryService {
       }
     }
 
+    return params;
+  }
+
+  getInventoryItems(filter?: InventoryFilter): Observable<InventoryItem[]> {
+    const params = this.buildFilterParams(filter, true);
     return this.http.get<InventoryItem[]>(this.apiUrl, { params });
   }
 
+  exportInventory(filter?: InventoryFilter): Observable<InventoryItem[]> {
+    const params = this.buildFilterParams(filter, false);
+    return this.http.get<InventoryItem[]>(`${this.apiUrl}/export`, { params });
+  }
+
   getInventoryItem(id: string): Observable<InventoryItem> {
-    return this.http.get<InventoryItem>(`${this.apiUrl}/${id}`);
+    return this.http.get<InventoryItem>(`${this.apiUrl}/${encodeURIComponent(id)}`);
   }
 
   getCategories(): Observable<string[]> {
@@ -63,11 +85,37 @@ export class InventoryService {
       location: inventoryData.location,
       image: inventoryData.image,
     };
+    if (
+      typeof inventoryData.lowStockThreshold === 'number' &&
+      Number.isFinite(inventoryData.lowStockThreshold) &&
+      inventoryData.lowStockThreshold >= 0
+    ) {
+      payload.lowStockThreshold = Math.floor(inventoryData.lowStockThreshold);
+    }
 
     return this.http.post<InventoryItem>(this.apiUrl, payload).pipe(
       tap(() => {
         this.snackBar.open('Inventory item created successfully', 'Close', { duration: 3000 });
       }),
     );
+  }
+
+  adjustStock(id: string, payload: StockAdjustmentPayload): Observable<InventoryItem> {
+    const cleanPayload: StockAdjustmentPayload = {
+      delta: Math.trunc(payload.delta),
+      reason: payload.reason,
+      note: payload.note?.trim().slice(0, 200),
+    };
+    return this.http
+      .patch<InventoryItem>(`${this.apiUrl}/${encodeURIComponent(id)}/adjust`, cleanPayload)
+      .pipe(
+        tap(() => {
+          this.snackBar.open('Stock adjusted successfully', 'Close', { duration: 3000 });
+        }),
+      );
+  }
+
+  getStockHistory(id: string): Observable<StockAdjustment[]> {
+    return this.http.get<StockAdjustment[]>(`${this.apiUrl}/${encodeURIComponent(id)}/history`);
   }
 }

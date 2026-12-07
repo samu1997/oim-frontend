@@ -1,8 +1,10 @@
 <div class="oim-page inventory-container">
-  <div class="oim-page-header">
+  <div class="oim-page-header no-print">
     <div class="oim-page-header__copy">
       <h1>Inventory Items</h1>
-      <p>Search available stock, inspect quantities, and add supplies to your cart.</p>
+      <p>
+        Search available stock, inspect quantities, print lists or QR labels, and manage restocks.
+      </p>
     </div>
 
     <div class="oim-page-actions">
@@ -27,7 +29,31 @@
         </button>
       </div>
 
-      @if (isAdmin) {
+      <button type="button" mat-stroked-button (click)="toggleQuickScan()">
+        <mat-icon aria-hidden="true">qr_code_scanner</mat-icon>
+        <span>Quick Scan</span>
+      </button>
+
+      <button type="button" mat-stroked-button [matMenuTriggerFor]="exportMenu">
+        <mat-icon aria-hidden="true">print</mat-icon>
+        <span>Print / Export</span>
+      </button>
+      <mat-menu #exportMenu="matMenu">
+        <button mat-menu-item type="button" (click)="printInventoryList()">
+          <mat-icon aria-hidden="true">print</mat-icon>
+          <span>Print Inventory List</span>
+        </button>
+        <button mat-menu-item type="button" (click)="printQrLabels()">
+          <mat-icon aria-hidden="true">qr_code_2</mat-icon>
+          <span>Print QR Labels</span>
+        </button>
+        <button mat-menu-item type="button" (click)="exportInventoryCsv()">
+          <mat-icon aria-hidden="true">download</mat-icon>
+          <span>Export CSV</span>
+        </button>
+      </mat-menu>
+
+      @if (canManageStock) {
         <button type="button" mat-stroked-button (click)="addNewItem()" class="add-btn">
           <mat-icon aria-hidden="true">add</mat-icon>
           <span>Add New Item</span>
@@ -46,8 +72,183 @@
     </div>
   </div>
 
+  <!-- Quick Scan Panel -->
+  @if (showQuickScan) {
+    <section class="oim-panel scan-panel no-print" aria-label="Quick scan lookup">
+      <div class="oim-panel__head">
+        <h2>Quick Scan / Barcode Lookup</h2>
+        <button
+          type="button"
+          mat-icon-button
+          aria-label="Close quick scan"
+          (click)="toggleQuickScan()"
+        >
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+      <div class="oim-panel__body scan-body">
+        <div class="scan-controls">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="scan-input">
+            <mat-label>Scan QR / Barcode or Enter Item ID / Name</mat-label>
+            <input
+              matInput
+              [value]="scanInput"
+              (input)="scanInput = $any($event.target).value"
+              (keydown.enter)="lookupScannedCode(scanInput)"
+              placeholder="Scan with USB scanner or type ID…"
+            />
+          </mat-form-field>
+          <button
+            type="button"
+            mat-raised-button
+            color="primary"
+            (click)="lookupScannedCode(scanInput)"
+          >
+            Lookup
+          </button>
+          @if (cameraSupported && !cameraScanning) {
+            <button type="button" mat-stroked-button (click)="startCameraScan(scanVideo)">
+              <mat-icon aria-hidden="true">photo_camera</mat-icon>
+              <span>Use Camera</span>
+            </button>
+          }
+          @if (cameraScanning) {
+            <button type="button" mat-stroked-button color="warn" (click)="stopCameraScan()">
+              Stop Camera
+            </button>
+          }
+        </div>
+        <video
+          #scanVideo
+          class="scan-video"
+          [class.is-active]="cameraScanning"
+          playsinline
+          muted
+        ></video>
+        @if (scannedItem) {
+          <div class="scan-result">
+            <div>
+              <strong>{{ scannedItem.name }}</strong>
+              <span class="measured">
+                — {{ scannedItem.availableQuantity }} / {{ scannedItem.quantity }}
+                {{ scannedItem.unit }}
+                @if (scannedItem.location) {
+                  ({{ scannedItem.location }})
+                }
+              </span>
+            </div>
+            <div class="scan-result-actions">
+              <button
+                type="button"
+                mat-stroked-button
+                [disabled]="
+                  scannedItem.status === 'out_of_stock' || scannedItem.availableQuantity === 0
+                "
+                (click)="addToCart(scannedItem)"
+              >
+                Add to Cart
+              </button>
+              @if (canManageStock) {
+                <button
+                  type="button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="openStockDrawer(scannedItem)"
+                >
+                  Adjust Stock
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Stock Adjustment & History Drawer -->
+  @if (selectedStockItem && canManageStock) {
+    <section class="oim-panel stock-drawer no-print" aria-label="Stock adjustment and history">
+      <div class="oim-panel__head">
+        <div>
+          <h2>Stock Control: {{ selectedStockItem.name }}</h2>
+          <p class="item-desc measured">
+            Current: {{ selectedStockItem.availableQuantity }} / {{ selectedStockItem.quantity }}
+            {{ selectedStockItem.unit }}
+            @if (selectedStockItem.lowStockThreshold !== undefined) {
+              · Low threshold: {{ selectedStockItem.lowStockThreshold }}
+            }
+          </p>
+        </div>
+        <button
+          type="button"
+          mat-icon-button
+          aria-label="Close stock drawer"
+          (click)="closeStockDrawer()"
+        >
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+      <div class="oim-panel__body stock-drawer-grid">
+        <form [formGroup]="adjustForm" (ngSubmit)="submitStockAdjustment()" class="adjust-form">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Quantity Delta (+ / -)</mat-label>
+            <input matInput type="number" formControlName="delta" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Reason</mat-label>
+            <mat-select formControlName="reason">
+              @for (reason of adjustmentReasons; track reason) {
+                <mat-option [value]="reason">{{ reason | titlecase }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Note (optional)</mat-label>
+            <input
+              matInput
+              formControlName="note"
+              maxlength="200"
+              placeholder="PO # or damage note"
+            />
+          </mat-form-field>
+          <button
+            type="submit"
+            mat-raised-button
+            color="primary"
+            [disabled]="adjustForm.invalid || isAdjusting"
+          >
+            Apply Adjustment
+          </button>
+        </form>
+
+        <div class="stock-history-box">
+          <h3>Recent Stock History</h3>
+          @if (stockHistoryLoading) {
+            <p class="item-desc">Loading history…</p>
+          } @else if (stockHistory.length === 0) {
+            <p class="item-desc">No adjustments recorded for this item yet.</p>
+          } @else {
+            <ul class="stock-history-list">
+              @for (entry of stockHistory; track entry._id) {
+                <li>
+                  <span class="measured">{{
+                    entry.delta > 0 ? '+' + entry.delta : entry.delta
+                  }}</span>
+                  <span>{{ entry.reason | titlecase }}</span>
+                  <span class="item-desc"
+                    >{{ entry.actorName }} · {{ entry.createdAt | date: 'short' }}</span
+                  >
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
   <!-- Filter Bar -->
-  <section class="oim-filter-bar" aria-label="Filter inventory">
+  <section class="oim-filter-bar no-print" aria-label="Filter inventory">
     <form [formGroup]="filterForm" class="filter-form">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Search</mat-label>
@@ -75,6 +276,21 @@
         </mat-select>
       </mat-form-field>
 
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Location</mat-label>
+        <input matInput formControlName="location" maxlength="100" placeholder="Room / Shelf…" />
+      </mat-form-field>
+
+      <button
+        type="button"
+        mat-stroked-button
+        [color]="groupByLocation ? 'primary' : undefined"
+        (click)="toggleGroupByLocation()"
+      >
+        <mat-icon aria-hidden="true">location_on</mat-icon>
+        <span>{{ groupByLocation ? 'Ungroup' : 'Group by Location' }}</span>
+      </button>
+
       <button type="button" mat-stroked-button (click)="clearFilters()" class="clear-btn">
         <mat-icon aria-hidden="true">clear</mat-icon>
         <span>Clear</span>
@@ -82,14 +298,72 @@
     </form>
   </section>
 
+  <!-- Printable Inventory List / QR Labels (shown only during window.print()) -->
+  @if (printMode === 'list') {
+    <section class="print-only print-sheet">
+      <header class="print-header">
+        <h1>Office Inventory List</h1>
+        <p>Generated {{ printedAt | date: 'medium' }} · {{ printItems.length }} items</p>
+      </header>
+      <table class="inventory-ledger">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Available / Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of printItems; track item._id) {
+            <tr>
+              <td>{{ item.name }}</td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.location || 'Unassigned' }}</td>
+              <td class="measured">
+                {{ item.availableQuantity }} / {{ item.quantity }} {{ item.unit }}
+              </td>
+              <td>{{ item.status }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  @if (printMode === 'labels') {
+    <section class="print-only print-labels-sheet">
+      <header class="print-header">
+        <h1>Inventory QR Labels</h1>
+        <p>Generated {{ printedAt | date: 'medium' }} · {{ qrLabels.length }} labels</p>
+      </header>
+      <div class="qr-label-grid">
+        @for (entry of qrLabels; track entry.item._id) {
+          <div class="qr-label-card">
+            <svg
+              [attr.viewBox]="'0 0 ' + entry.size + ' ' + entry.size"
+              width="72"
+              height="72"
+              aria-hidden="true"
+            >
+              <rect width="100%" height="100%" fill="#ffffff" />
+              <path [attr.d]="entry.path" fill="#000000" />
+            </svg>
+            <div class="qr-label-meta">
+              <strong>{{ entry.item.name }}</strong>
+              <span>{{ entry.item.location || entry.item.category }}</span>
+              <span class="measured">{{ entry.item._id.slice(0, 10) }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
   <!-- Loading Skeleton -->
   @if (inventoryLoading$ | async) {
-    <div class="oim-skeleton-panel" role="status" aria-label="Loading inventory">
-      <div class="oim-skel-row">
-        <div class="oim-skel-line"></div>
-        <div class="oim-skel-line"></div>
-        <div class="oim-skel-line"></div>
-      </div>
+    <div class="oim-skeleton-panel no-print" role="status" aria-label="Loading inventory">
       <div class="oim-skel-row">
         <div class="oim-skel-line"></div>
         <div class="oim-skel-line"></div>
@@ -104,7 +378,7 @@
   }
 
   @if (!(inventoryLoading$ | async)) {
-    <div class="inventory-table-container">
+    <div class="inventory-table-container no-print">
       @if ((inventory$ | async)?.length === 0) {
         <div class="oim-empty">
           <h2>No Inventory Items Found</h2>
@@ -114,7 +388,62 @@
       }
 
       @if (((inventory$ | async) ?? []).length > 0) {
-        @if (viewMode === 'table') {
+        @if (groupByLocation) {
+          @for (group of groupedItems((inventory$ | async) ?? []); track group.location) {
+            <section class="oim-panel location-group">
+              <div class="oim-panel__head">
+                <h2>{{ group.location }}</h2>
+                <span class="oim-chip measured">{{ group.items.length }} items</span>
+              </div>
+              <div class="oim-table-wrap">
+                <table class="inventory-ledger">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Category</th>
+                      <th>Stock</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of group.items; track item._id) {
+                      <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.category }}</td>
+                        <td class="measured">
+                          {{ item.availableQuantity }} / {{ item.quantity }} {{ item.unit }}
+                        </td>
+                        <td>
+                          <span class="oim-chip" [ngClass]="getStatusClass(item.status)">
+                            {{ item.status }}
+                          </span>
+                        </td>
+                        <td class="action-cell">
+                          <button
+                            type="button"
+                            mat-stroked-button
+                            [disabled]="
+                              item.status === 'out_of_stock' || item.availableQuantity === 0
+                            "
+                            (click)="addToCart(item)"
+                          >
+                            Add to Cart
+                          </button>
+                          @if (canManageStock) {
+                            <button type="button" mat-button (click)="openStockDrawer(item)">
+                              Stock
+                            </button>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          }
+        } @else if (viewMode === 'table') {
           <div class="oim-panel">
             <div class="oim-table-wrap">
               <table class="inventory-ledger">
@@ -122,6 +451,7 @@
                   <tr>
                     <th>Item</th>
                     <th>Category</th>
+                    <th>Location</th>
                     <th>Stock</th>
                     <th>Status</th>
                     <th>Action</th>
@@ -148,6 +478,7 @@
                         </div>
                       </td>
                       <td class="item-cat">{{ item.category }}</td>
+                      <td class="item-cat">{{ item.location || '—' }}</td>
                       <td>
                         <div class="stock-inline">
                           <mat-progress-bar
@@ -179,7 +510,7 @@
                           }}
                         </span>
                       </td>
-                      <td>
+                      <td class="action-cell">
                         <button
                           type="button"
                           mat-stroked-button
@@ -192,6 +523,16 @@
                           <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
                           <span>Add to Cart</span>
                         </button>
+                        @if (canManageStock) {
+                          <button
+                            type="button"
+                            mat-button
+                            (click)="openStockDrawer(item)"
+                            class="row-action-btn"
+                          >
+                            Stock
+                          </button>
+                        }
                       </td>
                     </tr>
                   }
@@ -260,6 +601,9 @@
                     <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
                     <span>Add to Cart</span>
                   </button>
+                  @if (canManageStock) {
+                    <button type="button" mat-button (click)="openStockDrawer(item)">Stock</button>
+                  }
                 </div>
               </article>
             }

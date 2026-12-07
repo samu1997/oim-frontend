@@ -118,6 +118,17 @@
                 <mat-error>Unit is required</mat-error>
               }
             </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Low Stock Threshold</mat-label>
+              <input
+                title="low stock threshold"
+                matInput
+                type="number"
+                formControlName="lowStockThreshold"
+                min="0"
+              />
+            </mat-form-field>
           </div>
 
           <mat-form-field appearance="outline" class="full-width">

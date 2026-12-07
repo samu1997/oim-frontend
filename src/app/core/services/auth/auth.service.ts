@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
-import { User } from '../../models/user.model';
+import { User, UserRole } from '../../models/user.model';
 import { localStorageService } from '../common/localstorage';
 import { environment } from '../../../../environments/environments';
 
@@ -204,12 +204,33 @@ export class AuthService implements OnDestroy {
     return this.currentUser?.role === 'admin' || this.currentUser?.role === 'superAdmin';
   }
 
+  isManager(): boolean {
+    return this.currentUser?.role === 'manager';
+  }
+
+  isWarehouse(): boolean {
+    return this.currentUser?.role === 'warehouse';
+  }
+
+  hasAnyRole(roles: readonly UserRole[]): boolean {
+    return !!this.currentUser && roles.includes(this.currentUser.role);
+  }
+
   private isValidUser(value: unknown): value is User {
     if (typeof value !== 'object' || value === null) {
       return false;
     }
     const candidate = value as Partial<User>;
-    const validRoles: readonly string[] = ['admin', 'employee', 'superAdmin'];
+    if (candidate.isActive === false) {
+      return false;
+    }
+    const validRoles: readonly string[] = [
+      'employee',
+      'manager',
+      'warehouse',
+      'admin',
+      'superAdmin',
+    ];
     const hasId =
       (typeof candidate._id === 'string' && candidate._id.trim().length > 0) ||
       (typeof candidate.id === 'string' && candidate.id.trim().length > 0);

@@ -9,9 +9,10 @@ import { CartComponent } from './cart/cart.component';
 import { MaterialModule } from '../material.module';
 import { ReactiveFormsModule } from '@angular/forms';
 import { OrdersComponent } from './orders/orders.component';
+import { ReportsComponent } from './reports/reports.component';
 
 @NgModule({
-  declarations: [DashboardComponent, CartComponent, OrdersComponent],
+  declarations: [DashboardComponent, CartComponent, OrdersComponent, ReportsComponent],
   imports: [
     CommonModule,
     DashboardRoutingModule,

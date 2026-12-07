@@ -1,0 +1,102 @@
+<div class="oim-page reports-container">
+  <div class="oim-page-header no-print">
+    <div class="oim-page-header__copy">
+      <h1>Usage &amp; Stock Reports</h1>
+      <p>Run saved operational report presets, print clean summaries, or export CSV.</p>
+    </div>
+    <div class="oim-page-actions">
+      <button type="button" mat-stroked-button [disabled]="!report" (click)="printReport()">
+        <mat-icon aria-hidden="true">print</mat-icon>
+        <span>Print Report</span>
+      </button>
+      <button
+        type="button"
+        mat-raised-button
+        color="primary"
+        [disabled]="!report"
+        (click)="exportCsv()"
+      >
+        <mat-icon aria-hidden="true">download</mat-icon>
+        <span>Export CSV</span>
+      </button>
+    </div>
+  </div>
+
+  <form
+    [formGroup]="filterForm"
+    (ngSubmit)="runReport()"
+    class="oim-filter-bar reports-filters no-print"
+  >
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Report Preset</mat-label>
+      <mat-select formControlName="preset">
+        @for (preset of presets; track preset.value) {
+          <mat-option [value]="preset.value">{{ preset.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Start Date</mat-label>
+      <input matInput type="date" formControlName="startDate" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>End Date</mat-label>
+      <input matInput type="date" formControlName="endDate" />
+    </mat-form-field>
+
+    @if (!isManager && !isWarehouse) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Department (optional)</mat-label>
+        <input matInput formControlName="department" placeholder="All departments" />
+      </mat-form-field>
+    }
+
+    <button type="submit" mat-raised-button color="primary">Run Report</button>
+  </form>
+
+  @if (isLoading) {
+    <div class="oim-skeleton-panel" role="status" aria-label="Generating report">
+      <div class="oim-skel-row">
+        <div class="oim-skel-line"></div>
+        <div class="oim-skel-line"></div>
+      </div>
+    </div>
+  }
+
+  @if (!isLoading && report) {
+    <section class="oim-panel">
+      <div class="oim-panel__head">
+        <h2>{{ report.preset | titlecase }}</h2>
+        <span class="measured">Generated {{ report.generatedAt | date: 'medium' }}</span>
+      </div>
+      @if (report.rows.length === 0) {
+        <div class="oim-panel__body">
+          <p class="empty-copy">No rows returned for this report preset and filter range.</p>
+        </div>
+      } @else {
+        <div class="oim-table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                @for (col of report.columns; track col) {
+                  <th>{{ col }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of report.rows; track $index) {
+                <tr>
+                  @for (col of report.columns; track col) {
+                    <td>{{ row[col] }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>

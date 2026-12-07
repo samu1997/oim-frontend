@@ -51,6 +51,7 @@ export class AddInventoryComponent implements OnInit {
       availableQuantity: [0, [Validators.required, Validators.min(0)]],
       unit: ['', [Validators.required, Validators.maxLength(50)]],
       location: ['', [Validators.maxLength(100)]],
+      lowStockThreshold: [5, [Validators.min(0)]],
       image: ['assets/images/inventory/notebook.jpg', [Validators.maxLength(500)]],
     });
   }

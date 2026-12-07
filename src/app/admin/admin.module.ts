@@ -5,11 +5,13 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { AdminRoutingModule } from './admin-routing.module';
 import { MaterialModule } from '../material.module';
 
+import { AuditLogComponent } from './audit/audit-log.component';
 import { OrdersComponent } from './orders/orders.component';
+import { QuotasComponent } from './quotas/quotas.component';
 import { UsersComponent } from './users/users.component';
 
 @NgModule({
-  declarations: [OrdersComponent, UsersComponent],
+  declarations: [AuditLogComponent, OrdersComponent, QuotasComponent, UsersComponent],
   imports: [CommonModule, AdminRoutingModule, ReactiveFormsModule, MaterialModule],
 })
 export class AdminModule {}

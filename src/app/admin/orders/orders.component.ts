@@ -1,4 +1,13 @@
-import { Component, OnInit, Optional, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  Component,
+  Inject,
+  OnInit,
+  Optional,
+  PLATFORM_ID,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 
@@ -9,6 +18,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { loadInventory } from '../../core/redux/actions/inventory.actions';
 import { InventoryState } from '../../core/redux/reducers/inventory.reducer';
+import { AuthService } from '../../core/services/auth/auth.service';
 import { OrderService } from '../../core/services/order/order-service.service';
 import { UserService } from '../../core/services/user/user.service';
 
@@ -36,20 +46,26 @@ export class OrdersComponent implements OnInit {
   filterForm: FormGroup;
   updateForm: FormGroup;
   selectedOrder: Order | null = null;
+  selectedOrderIds = new Set<string>();
+  pickListOrders: Order[] = [];
   isLoading = true;
   isUpdating = false;
+  isAdmin = false;
+  canPrintPickList = false;
   page = 1;
   limit = 50;
-  displayedColumns: string[] = ['id', 'date', 'user', 'items', 'status', 'actions'];
+  displayedColumns: string[] = ['select', 'id', 'date', 'user', 'items', 'status', 'actions'];
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
   constructor(
+    private authService: AuthService,
     private orderService: OrderService,
     private userService: UserService,
     private formBuilder: FormBuilder,
     private snackBar: MatSnackBar,
+    @Inject(PLATFORM_ID) private readonly platformId: object,
     @Optional() private store?: Store<InventoryState>,
   ) {
     this.filterForm = this.formBuilder.group({
@@ -66,8 +82,12 @@ export class OrdersComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.isAdmin = this.authService.isAdmin();
+    this.canPrintPickList = this.authService.hasAnyRole(['warehouse', 'admin', 'superAdmin']);
     this.loadOrders();
-    this.loadUsers();
+    if (this.isAdmin) {
+      this.loadUsers();
+    }
 
     // Subscribe to filter form changes
     this.filterForm.valueChanges.subscribe(filters => {
@@ -153,7 +173,74 @@ export class OrdersComponent implements OnInit {
   }
 
   getAllowedTransitions(status: Order['status']): readonly Order['status'][] {
-    return ORDER_TRANSITIONS[status] ?? [];
+    const base = ORDER_TRANSITIONS[status] ?? [];
+    if (this.authService.isWarehouse()) {
+      return base.filter(s => s === 'delivered');
+    }
+    if (this.authService.isManager()) {
+      return base.filter(s => s === 'approved' || s === 'rejected');
+    }
+    return base;
+  }
+
+  toggleOrderSelection(order: Order): void {
+    if (this.selectedOrderIds.has(order._id)) {
+      this.selectedOrderIds.delete(order._id);
+    } else {
+      this.selectedOrderIds.add(order._id);
+    }
+  }
+
+  toggleSelectAllOrders(): void {
+    const allSelected =
+      this.orders.length > 0 && this.orders.every(o => this.selectedOrderIds.has(o._id));
+    if (allSelected) {
+      this.selectedOrderIds.clear();
+    } else {
+      this.orders.forEach(o => this.selectedOrderIds.add(o._id));
+    }
+  }
+
+  isAllOrdersSelected(): boolean {
+    return this.orders.length > 0 && this.orders.every(o => this.selectedOrderIds.has(o._id));
+  }
+
+  applyBulkStatus(status: 'approved' | 'rejected' | 'delivered'): void {
+    const ids = Array.from(this.selectedOrderIds);
+    if (ids.length === 0) {
+      return;
+    }
+    this.isUpdating = true;
+    this.orderService.bulkUpdateOrderStatus(ids, status).subscribe({
+      next: res => {
+        const map = new Map(res.updated.map(o => [o._id, o]));
+        this.orders = this.orders.map(o => map.get(o._id) ?? o);
+        this.dataSource.data = [...this.orders];
+        this.selectedOrderIds.clear();
+        this.isUpdating = false;
+      },
+      error: () => {
+        this.isUpdating = false;
+        this.snackBar.open('Bulk order update failed', 'Close', { duration: 3000 });
+      },
+    });
+  }
+
+  printPickList(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    const selected = this.orders.filter(o => this.selectedOrderIds.has(o._id));
+    const targets =
+      selected.length > 0 ? selected : this.orders.filter(o => o.status === 'approved');
+    if (targets.length === 0) {
+      this.snackBar.open('Select orders or have approved orders to print a pick list', 'Close', {
+        duration: 3000,
+      });
+      return;
+    }
+    this.pickListOrders = targets;
+    setTimeout(() => window.print(), 50);
   }
 
   isFormValid(filters: OrderFilter): boolean {
@@ -230,9 +317,9 @@ export class OrdersComponent implements OnInit {
     this.selectedOrder = null;
   }
 
-  getUserName(userId: string): string {
+  getUserName(userId: string, fallbackName?: string): string {
     const user = this.users.find(u => u._id === userId);
-    return user ? user.name : 'Unknown User';
+    return user ? user.name : fallbackName || 'Unknown User';
   }
 
   getStatusClass(status: string): string {

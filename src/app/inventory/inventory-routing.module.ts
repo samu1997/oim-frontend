@@ -10,7 +10,7 @@ const routes: Routes = [
     path: 'add',
     component: AddInventoryComponent,
     canActivate: [authenticatedGuard, roleGuard],
-    data: { roles: ['admin', 'superAdmin'] },
+    data: { roles: ['warehouse', 'admin', 'superAdmin'] },
   },
   { path: 'list', component: ListInventoryComponent },
   { path: '', redirectTo: 'list', pathMatch: 'full' },

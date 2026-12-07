@@ -1,0 +1,68 @@
+/* Global ink-friendly @media print rules for Inventory Lists, QR Labels, Pick Lists, and Reports */
+.print-only {
+  display: none;
+}
+
+@media print {
+  :root,
+  [data-mode='dark'],
+  [data-mode='light'] {
+    --color-paper: #ffffff;
+    --color-paper-2: #ffffff;
+    --color-paper-3: #f4f4f5;
+    --color-ink: #09090b;
+    --color-muted: #52525b;
+    --color-rule: #d4d4d8;
+    --color-rule-2: #a1a1aa;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+    font-size: 11pt;
+  }
+
+  .no-print,
+  .header-shell,
+  .oim-filter-bar,
+  .view-toggle,
+  mat-paginator,
+  .mat-mdc-paginator,
+  .mobile-drawer {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .oim-page {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .oim-panel {
+    border: 1px solid #d4d4d8 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    border-bottom: 1px solid #d4d4d8 !important;
+    color: #09090b !important;
+    padding: 6px 8px !important;
+  }
+
+  tr,
+  .qr-label-card,
+  .pick-slip-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
