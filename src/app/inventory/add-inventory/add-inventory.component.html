@@ -2,7 +2,9 @@
   <div class="oim-page-header">
     <div class="oim-page-header__copy">
       <h1>Add New Inventory Item</h1>
-      <p>Register a supply item with its category, stock counts, and storage location.</p>
+      <p>
+        Register a supply item with its classification, stock rules, storage placement, and visual.
+      </p>
     </div>
     <div class="oim-page-actions">
       <button type="button" mat-stroked-button (click)="goBack()">
@@ -12,15 +14,32 @@
     </div>
   </div>
 
-  <div class="oim-panel form-panel">
-    <form [formGroup]="inventoryForm" (ngSubmit)="onSubmit()">
-      <div class="editor-grid">
-        <!-- Left column: Item specification fields -->
-        <div class="fields-col">
-          <div class="field-pair">
+  <form [formGroup]="inventoryForm" (ngSubmit)="onSubmit()" class="editor-layout">
+    <!-- Left column: Categorized form sections -->
+    <div class="stack-md">
+      <!-- 01 · Item Identity & Classification -->
+      <section class="oim-panel" aria-labelledby="section-identity">
+        <div class="oim-panel__head">
+          <div class="section-heading">
+            <span class="oim-chip section-index measured">01</span>
+            <div>
+              <h2 id="section-identity">Item Identity &amp; Classification</h2>
+              <p class="muted-note">Name, catalog category, and specification notes.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="oim-panel__body stack-md">
+          <div class="field-grid-2">
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Item Name</mat-label>
-              <input title="name" matInput formControlName="name" required />
+              <input
+                title="name"
+                matInput
+                formControlName="name"
+                placeholder="e.g., A4 Copy Paper 80gsm"
+                required
+              />
               @if (inventoryForm.get('name')?.hasError('required')) {
                 <mat-error>Name is required</mat-error>
               }
@@ -29,32 +48,63 @@
               }
             </mat-form-field>
 
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Category</mat-label>
-              <mat-select formControlName="category" required>
-                @for (category of categories; track category) {
-                  <mat-option [value]="category">{{ category }}</mat-option>
+            <div class="category-control">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Category</mat-label>
+                <mat-select formControlName="category" required>
+                  @for (category of categories; track category) {
+                    <mat-option [value]="category">{{ category }}</mat-option>
+                  }
+                </mat-select>
+                @if (inventoryForm.get('category')?.hasError('required')) {
+                  <mat-error>Category is required</mat-error>
                 }
-              </mat-select>
-              @if (inventoryForm.get('category')?.hasError('required')) {
-                <mat-error>Category is required</mat-error>
-              }
-            </mat-form-field>
+              </mat-form-field>
+
+              <button
+                type="button"
+                mat-stroked-button
+                class="new-cat-toggle"
+                [attr.aria-expanded]="showNewCategory"
+                (click)="toggleNewCategory()"
+              >
+                <mat-icon aria-hidden="true">{{ showNewCategory ? 'close' : 'add' }}</mat-icon>
+                <span>{{ showNewCategory ? 'Close' : 'New' }}</span>
+              </button>
+            </div>
           </div>
 
-          <div class="inline-category">
-            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
-              <mat-label>New Category</mat-label>
-              <input title="category" matInput #newCategory placeholder="e.g., Peripherals" />
-            </mat-form-field>
-            <button
-              type="button"
-              mat-stroked-button
-              (click)="addNewCategory(newCategory.value); newCategory.value = ''"
-            >
-              Add Category
-            </button>
-          </div>
+          @if (showNewCategory) {
+            <div class="inline-creator">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+                <mat-label>New Category Name</mat-label>
+                <input
+                  title="New category name"
+                  matInput
+                  #newCategoryInput
+                  maxlength="100"
+                  placeholder="e.g., Peripherals"
+                  (keydown.enter)="$event.preventDefault(); addNewCategory(newCategoryInput.value)"
+                />
+              </mat-form-field>
+              <div class="row-actions">
+                <button
+                  type="button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="addNewCategory(newCategoryInput.value)"
+                >
+                  Add
+                </button>
+                <button type="button" mat-stroked-button (click)="toggleNewCategory()">
+                  Cancel
+                </button>
+              </div>
+              @if (newCategoryError) {
+                <p class="inline-error" role="alert">{{ newCategoryError }}</p>
+              }
+            </div>
+          }
 
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Description</mat-label>
@@ -63,17 +113,37 @@
               matInput
               formControlName="description"
               rows="3"
+              placeholder="Include size, pack count, model, or handling instructions…"
               required
             ></textarea>
+            <mat-hint align="end" class="measured">{{ descriptionLength }} / 1000</mat-hint>
             @if (inventoryForm.get('description')?.hasError('required')) {
               <mat-error>Description is required</mat-error>
             }
             @if (inventoryForm.get('description')?.hasError('maxlength')) {
-              <mat-error>Description cannot exceed 500 characters</mat-error>
+              <mat-error>Description cannot exceed 1000 characters</mat-error>
             }
           </mat-form-field>
+        </div>
+      </section>
 
-          <div class="field-trio">
+      <!-- 02 · Stock & Units -->
+      <section class="oim-panel" aria-labelledby="section-stock">
+        <div class="oim-panel__head">
+          <div class="section-heading">
+            <span class="oim-chip section-index measured">02</span>
+            <div>
+              <h2 id="section-stock">Stock &amp; Units</h2>
+              <p class="muted-note">
+                Initial counts, unit of measure, and low-stock alert threshold.
+              </p>
+            </div>
+          </div>
+          <span class="oim-chip" [ngClass]="previewStatusClass">{{ previewStatusLabel }}</span>
+        </div>
+
+        <div class="oim-panel__body stack-md">
+          <div class="field-grid-2">
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Total Quantity</mat-label>
               <input
@@ -99,9 +169,11 @@
                 matInput
                 type="number"
                 formControlName="availableQuantity"
+                (input)="onAvailableManualInput()"
                 required
                 min="0"
               />
+              <mat-hint>Auto-syncs with total until edited</mat-hint>
               @if (inventoryForm.get('availableQuantity')?.hasError('required')) {
                 <mat-error>Available quantity is required</mat-error>
               }
@@ -110,14 +182,38 @@
               }
             </mat-form-field>
 
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Unit</mat-label>
-              <input title="unit" matInput formControlName="unit" required />
-              <mat-hint>e.g., pcs, boxes, reams</mat-hint>
-              @if (inventoryForm.get('unit')?.hasError('required')) {
-                <mat-error>Unit is required</mat-error>
-              }
-            </mat-form-field>
+            <div class="stack-xs">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Unit</mat-label>
+                <input
+                  title="unit"
+                  matInput
+                  formControlName="unit"
+                  placeholder="e.g., pcs, boxes, reams"
+                  required
+                />
+                @if (inventoryForm.get('unit')?.hasError('required')) {
+                  <mat-error>Unit is required</mat-error>
+                }
+                @if (inventoryForm.get('unit')?.hasError('maxlength')) {
+                  <mat-error>Unit cannot exceed 50 characters</mat-error>
+                }
+              </mat-form-field>
+
+              <div class="row-actions" role="group" aria-label="Common units">
+                @for (preset of unitPresets; track preset) {
+                  <button
+                    type="button"
+                    class="oim-chip unit-chip"
+                    [class.is-active]="inventoryForm.get('unit')?.value === preset"
+                    [attr.aria-pressed]="inventoryForm.get('unit')?.value === preset"
+                    (click)="selectUnit(preset)"
+                  >
+                    {{ preset }}
+                  </button>
+                }
+              </div>
+            </div>
 
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Low Stock Threshold</mat-label>
@@ -128,62 +224,225 @@
                 formControlName="lowStockThreshold"
                 min="0"
               />
+              <mat-hint>Flags low stock at or below this count</mat-hint>
+              @if (inventoryForm.get('lowStockThreshold')?.hasError('min')) {
+                <mat-error>Threshold cannot be negative</mat-error>
+              }
             </mat-form-field>
           </div>
 
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Storage Location</mat-label>
-            <input title="Storage location" matInput formControlName="location" />
-            <mat-hint>e.g., Cabinet A1, Storage Room B2</mat-hint>
-          </mat-form-field>
+          @if (inventoryForm.hasError('availableExceedsTotal')) {
+            <div class="validation-banner" role="alert">
+              <mat-icon aria-hidden="true">error_outline</mat-icon>
+              <span>Available quantity cannot exceed total quantity.</span>
+            </div>
+          }
+
+          <div class="stock-readout stack-xs">
+            <div class="split-row muted-note">
+              <span>Initial Availability</span>
+              <span class="measured">
+                {{ inventoryForm.get('availableQuantity')?.value ?? 0 }} /
+                {{ inventoryForm.get('quantity')?.value ?? 0 }}
+                {{ inventoryForm.get('unit')?.value || 'units' }}
+              </span>
+            </div>
+            <mat-progress-bar
+              mode="determinate"
+              [value]="previewStockPercent"
+              [color]="
+                previewStatus === 'available'
+                  ? 'primary'
+                  : previewStatus === 'low'
+                    ? 'accent'
+                    : 'warn'
+              "
+            ></mat-progress-bar>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 · Storage & Placement -->
+      <section class="oim-panel" aria-labelledby="section-storage">
+        <div class="oim-panel__head">
+          <div class="section-heading">
+            <span class="oim-chip section-index measured">03</span>
+            <div>
+              <h2 id="section-storage">Storage &amp; Placement</h2>
+              <p class="muted-note">Optional room, shelf, or cabinet identifier for fulfillment.</p>
+            </div>
+          </div>
         </div>
 
-        <!-- Right column: Image selector -->
-        <aside class="media-col" aria-label="Item image selection">
-          <h2>Select Item Image</h2>
-          <div class="image-grid">
-            @for (image of itemImages; track image) {
+        <div class="oim-panel__body">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Storage Location</mat-label>
+            <mat-icon matPrefix aria-hidden="true">location_on</mat-icon>
+            <input
+              title="Storage location"
+              matInput
+              formControlName="location"
+              placeholder="e.g., Cabinet A1, Storage Room B2"
+            />
+            <mat-hint>Used for location grouping and printable QR labels</mat-hint>
+            @if (inventoryForm.get('location')?.hasError('maxlength')) {
+              <mat-error>Location cannot exceed 100 characters</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </section>
+
+      <!-- Docked Action Bar -->
+      <div class="oim-panel form-footer">
+        <div class="muted-note measured">
+          @if (inventoryForm.hasError('availableExceedsTotal')) {
+            <span class="readiness-bad">Fix stock count mismatch</span>
+          } @else if (missingRequiredCount > 0) {
+            <span>
+              {{ missingRequiredCount }} required
+              {{ missingRequiredCount === 1 ? 'field' : 'fields' }} remaining
+            </span>
+          } @else {
+            <span class="readiness-ok">Ready to register</span>
+          }
+        </div>
+
+        <div class="row-actions">
+          <button type="button" mat-stroked-button (click)="goBack()">Cancel</button>
+          <button
+            type="submit"
+            mat-raised-button
+            color="primary"
+            [disabled]="inventoryForm.invalid || isSubmitting"
+          >
+            <mat-icon aria-hidden="true">save</mat-icon>
+            @if (isSubmitting) {
+              <span>Saving…</span>
+            } @else {
+              <span>Save Item</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: Sticky Live Catalog Preview + Artwork Picker -->
+    <aside class="preview-rail stack-md" aria-label="Live catalog preview and item artwork">
+      <!-- Live Catalog Preview -->
+      <section class="oim-panel">
+        <div class="oim-panel__head">
+          <div class="section-heading">
+            <span class="oim-chip section-index measured">LIVE</span>
+            <h2>Catalog Preview</h2>
+          </div>
+          <span class="oim-chip" [ngClass]="previewStatusClass">{{ previewStatusLabel }}</span>
+        </div>
+
+        <div class="oim-panel__body stack-md">
+          <div class="preview-art">
+            @if (inventoryForm.get('image')?.value && !imageLoadError) {
+              <img
+                [src]="inventoryForm.get('image')?.value"
+                [alt]="inventoryForm.get('name')?.value || 'Selected supply artwork'"
+                (error)="onImageError()"
+              />
+            } @else {
+              <div class="preview-art__fallback muted-note">
+                <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                <span>No image preview</span>
+              </div>
+            }
+          </div>
+
+          <div class="stack-xs">
+            <div class="split-row">
+              <h3 class="preview-title">
+                {{ inventoryForm.get('name')?.value || 'Untitled Supply Item' }}
+              </h3>
+              <span class="muted-note">{{
+                inventoryForm.get('category')?.value || 'Uncategorized'
+              }}</span>
+            </div>
+
+            <p class="preview-desc muted-note">
+              {{
+                inventoryForm.get('description')?.value ||
+                  'Add a short description of specifications, pack size, or handling notes.'
+              }}
+            </p>
+
+            <div class="stack-xs">
+              <mat-progress-bar
+                mode="determinate"
+                [value]="previewStockPercent"
+                [color]="
+                  previewStatus === 'available'
+                    ? 'primary'
+                    : previewStatus === 'low'
+                      ? 'accent'
+                      : 'warn'
+                "
+              ></mat-progress-bar>
+              <span class="measured muted-note">
+                {{ inventoryForm.get('availableQuantity')?.value ?? 0 }} /
+                {{ inventoryForm.get('quantity')?.value ?? 0 }}
+                {{ inventoryForm.get('unit')?.value || 'units' }}
+              </span>
+            </div>
+
+            <div class="preview-location muted-note">
+              <mat-icon aria-hidden="true">location_on</mat-icon>
+              <span>{{ inventoryForm.get('location')?.value || 'Unassigned location' }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Supply Artwork Picker -->
+      <section class="oim-panel">
+        <div class="oim-panel__head">
+          <div class="section-heading">
+            <span class="oim-chip section-index measured">04</span>
+            <h2>Supply Artwork</h2>
+          </div>
+          <button type="button" mat-button (click)="toggleCustomImageUrl()">
+            {{ showCustomImageUrl ? 'Hide URL' : 'Custom URL' }}
+          </button>
+        </div>
+
+        <div class="oim-panel__body stack-md">
+          <div class="image-grid" role="group" aria-label="Supply item artwork presets">
+            @for (preset of itemImages; track preset.src) {
               <button
                 type="button"
                 class="image-option"
-                [class.selected]="inventoryForm.get('image')?.value === image"
-                [attr.aria-pressed]="inventoryForm.get('image')?.value === image"
-                (click)="selectImage(image)"
+                [class.selected]="inventoryForm.get('image')?.value === preset.src"
+                [attr.aria-pressed]="inventoryForm.get('image')?.value === preset.src"
+                (click)="selectImage(preset.src)"
               >
-                <img title="inventory image" [src]="image" alt="Supply item option" />
+                <img [src]="preset.src" [alt]="preset.label" />
+                <span class="image-option__label">{{ preset.label }}</span>
               </button>
             }
           </div>
 
-          @if ($safeNavigationMigration(inventoryForm.get('image')?.value)) {
-            <div class="selected-image-preview">
-              <p>Selected Image</p>
-              <img
-                [src]="$safeNavigationMigration(inventoryForm.get('image')?.value)"
-                alt="Selected item image"
+          @if (showCustomImageUrl) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+              <mat-label>Custom Image URL</mat-label>
+              <input
+                title="Custom image URL"
+                matInput
+                formControlName="image"
+                placeholder="https://example.com/item.png"
+                (input)="onCustomImageInput()"
               />
-            </div>
+              @if (inventoryForm.get('image')?.hasError('maxlength')) {
+                <mat-error>Image URL cannot exceed 500 characters</mat-error>
+              }
+            </mat-form-field>
           }
-        </aside>
-      </div>
-
-      <div class="form-footer">
-        <button type="button" mat-stroked-button (click)="goBack()">Cancel</button>
-        <button
-          type="submit"
-          mat-raised-button
-          color="primary"
-          [disabled]="inventoryForm.invalid || isSubmitting"
-          class="save-btn"
-        >
-          <mat-icon aria-hidden="true">save</mat-icon>
-          @if (isSubmitting) {
-            <span>Saving…</span>
-          } @else {
-            <span>Save Item</span>
-          }
-        </button>
-      </div>
-    </form>
-  </div>
+        </div>
+      </section>
+    </aside>
+  </form>
 </div>
