@@ -125,8 +125,8 @@
                   <h2>Order Status</h2>
                 </div>
                 <div class="oim-panel__body status-timeline">
-                  <mat-vertical-stepper [linear]="false" #stepper>
-                    @for (step of statusSteps; track step.value) {
+                  <mat-vertical-stepper [linear]="false" [selectedIndex]="activeStepIndex" #stepper>
+                    @for (step of visibleStatusSteps; track step.value) {
                       <mat-step [completed]="isStepComplete(step.value)" [editable]="false">
                         <ng-template matStepLabel>{{ step.label }}</ng-template>
                         <div class="step-content">

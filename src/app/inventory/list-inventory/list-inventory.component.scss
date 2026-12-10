@@ -86,11 +86,15 @@
 }
 
 .scan-result-actions,
-.action-cell {
-  display: flex;
+.action-buttons {
+  display: inline-flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
   align-items: center;
+}
+
+.action-cell {
+  white-space: nowrap;
 }
 
 .stock-drawer-grid {
@@ -156,6 +160,40 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
+}
+
+.inventory-ledger--grouped {
+  table-layout: fixed;
+  min-width: 720px;
+}
+
+.inventory-ledger--grouped th:nth-child(1),
+.inventory-ledger--grouped td:nth-child(1) {
+  width: 30%;
+}
+
+.inventory-ledger--grouped th:nth-child(2),
+.inventory-ledger--grouped td:nth-child(2) {
+  width: 18%;
+}
+
+.inventory-ledger--grouped th:nth-child(3),
+.inventory-ledger--grouped td:nth-child(3) {
+  width: 16%;
+}
+
+.inventory-ledger--grouped th:nth-child(4),
+.inventory-ledger--grouped td:nth-child(4) {
+  width: 14%;
+}
+
+.inventory-ledger--grouped th:nth-child(5),
+.inventory-ledger--grouped td:nth-child(5) {
+  width: 22%;
+}
+
+.item-name-cell {
+  overflow-wrap: anywhere;
 }
 
 .inventory-ledger th {

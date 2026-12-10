@@ -74,6 +74,17 @@
   gap: var(--space-lg);
 }
 
+.order-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.status-timeline {
+  padding: var(--space-xs) 0;
+}
+
 .items-heading {
   margin-top: var(--space-lg);
   margin-bottom: var(--space-sm);

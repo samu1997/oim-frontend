@@ -396,7 +396,7 @@
                 <span class="oim-chip measured">{{ group.items.length }} items</span>
               </div>
               <div class="oim-table-wrap">
-                <table class="inventory-ledger">
+                <table class="inventory-ledger inventory-ledger--grouped">
                   <thead>
                     <tr>
                       <th>Item</th>
@@ -409,32 +409,40 @@
                   <tbody>
                     @for (item of group.items; track item._id) {
                       <tr>
-                        <td>{{ item.name }}</td>
-                        <td>{{ item.category }}</td>
+                        <td class="item-name-cell">{{ item.name }}</td>
+                        <td class="item-cat">{{ item.category }}</td>
                         <td class="measured">
                           {{ item.availableQuantity }} / {{ item.quantity }} {{ item.unit }}
                         </td>
                         <td>
                           <span class="oim-chip" [ngClass]="getStatusClass(item.status)">
-                            {{ item.status }}
+                            {{
+                              item.status === 'out_of_stock'
+                                ? 'Out of Stock'
+                                : item.status === 'low'
+                                  ? 'Low Stock'
+                                  : 'Available'
+                            }}
                           </span>
                         </td>
                         <td class="action-cell">
-                          <button
-                            type="button"
-                            mat-stroked-button
-                            [disabled]="
-                              item.status === 'out_of_stock' || item.availableQuantity === 0
-                            "
-                            (click)="addToCart(item)"
-                          >
-                            Add to Cart
-                          </button>
-                          @if (canManageStock) {
-                            <button type="button" mat-button (click)="openStockDrawer(item)">
-                              Stock
+                          <div class="action-buttons">
+                            <button
+                              type="button"
+                              mat-stroked-button
+                              [disabled]="
+                                item.status === 'out_of_stock' || item.availableQuantity === 0
+                              "
+                              (click)="addToCart(item)"
+                            >
+                              Add to Cart
                             </button>
-                          }
+                            @if (canManageStock) {
+                              <button type="button" mat-button (click)="openStockDrawer(item)">
+                                Stock
+                              </button>
+                            }
+                          </div>
                         </td>
                       </tr>
                     }
@@ -511,28 +519,30 @@
                         </span>
                       </td>
                       <td class="action-cell">
-                        <button
-                          type="button"
-                          mat-stroked-button
-                          [disabled]="
-                            item.status === 'out_of_stock' || item.availableQuantity === 0
-                          "
-                          (click)="addToCart(item)"
-                          class="row-action-btn"
-                        >
-                          <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
-                          <span>Add to Cart</span>
-                        </button>
-                        @if (canManageStock) {
+                        <div class="action-buttons">
                           <button
                             type="button"
-                            mat-button
-                            (click)="openStockDrawer(item)"
+                            mat-stroked-button
+                            [disabled]="
+                              item.status === 'out_of_stock' || item.availableQuantity === 0
+                            "
+                            (click)="addToCart(item)"
                             class="row-action-btn"
                           >
-                            Stock
+                            <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+                            <span>Add to Cart</span>
                           </button>
-                        }
+                          @if (canManageStock) {
+                            <button
+                              type="button"
+                              mat-button
+                              (click)="openStockDrawer(item)"
+                              class="row-action-btn"
+                            >
+                              Stock
+                            </button>
+                          }
+                        </div>
                       </td>
                     </tr>
                   }

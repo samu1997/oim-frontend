@@ -9,18 +9,17 @@
   box-sizing: border-box;
 }
 
-html,
-body {
-  height: 100%;
-  overflow-x: clip;
-}
-
 html {
+  min-height: 100%;
+  overflow-x: clip;
+  scrollbar-gutter: stable;
   scrollbar-color: var(--color-rule-2) var(--color-paper);
   scroll-padding-top: var(--space-3xl);
 }
 
 body {
+  min-height: 100%;
+  overflow-x: clip;
   margin: 0;
   background: var(--color-paper);
   color: var(--color-ink);

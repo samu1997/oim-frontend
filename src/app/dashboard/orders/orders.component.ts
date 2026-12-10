@@ -127,7 +127,22 @@ export class OrdersComponent {
   }
 
   getStatusIndex(status: string): number {
-    return this.statusSteps.findIndex(step => step.value === status);
+    return this.visibleStatusSteps.findIndex(step => step.value === status);
+  }
+
+  get visibleStatusSteps() {
+    if (this.selectedOrder?.status === 'rejected') {
+      return this.statusSteps.filter(step => step.value === 'pending' || step.value === 'rejected');
+    }
+    return this.statusSteps.filter(step => step.value !== 'rejected');
+  }
+
+  get activeStepIndex(): number {
+    if (!this.selectedOrder) {
+      return 0;
+    }
+    const index = this.getStatusIndex(this.selectedOrder.status);
+    return index >= 0 ? index : 0;
   }
 
   getStatusClass(status: string): string {

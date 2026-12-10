@@ -6,6 +6,7 @@ import {
   withNoIncrementalHydration,
 } from '@angular/platform-browser';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { RouterModule } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -38,6 +39,10 @@ import { inventoryReducer } from './core/redux/reducers/inventory.reducer';
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideClientHydration(withEventReplay(), withNoIncrementalHydration()),
     provideHttpClient(withInterceptors([jwtInterceptor, errorHandlingInterceptor])),
+    {
+      provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
+      useValue: { appearance: 'outline', subscriptSizing: 'dynamic' },
+    },
   ],
   bootstrap: [AppComponent],
   exports: [],

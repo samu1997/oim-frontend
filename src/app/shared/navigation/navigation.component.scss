@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
+  gap: var(--space-sm);
 }
 
 .logo-container,
@@ -50,9 +50,10 @@
 }
 
 .nav-links {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-2xs);
+  gap: var(--space-3xs);
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -62,14 +63,70 @@
   display: none;
 }
 
-:host ::ng-deep .nav-btn {
+.nav-active-indicator {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent-soft);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, width, opacity;
+}
+
+.nav-active-indicator.ready {
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    width var(--dur-short) var(--ease-out),
+    opacity var(--dur-micro) var(--ease-out);
+}
+
+.nav-active-indicator.visible {
+  opacity: 1;
+}
+
+.nav-active-indicator::after {
+  content: '';
+  position: absolute;
+  left: var(--space-xs);
+  right: var(--space-xs);
+  bottom: 3px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--color-accent);
+}
+
+:host ::ng-deep .nav-btn.mat-mdc-button {
+  --mat-button-text-horizontal-padding: var(--space-xs);
+  --mat-button-text-with-icon-horizontal-padding: var(--space-xs);
+  position: relative;
+  z-index: 1;
   color: var(--color-muted);
   height: 36px;
-  padding-inline: var(--space-sm);
+  min-width: auto;
+  padding-inline: var(--space-xs);
   border-radius: var(--radius-pill);
   font-size: var(--text-sm);
   white-space: nowrap;
   flex-shrink: 0;
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+}
+
+:host ::ng-deep .nav-btn.mat-mdc-button > .mat-icon {
+  margin-left: 0;
+  margin-right: var(--space-2xs);
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+:host ::ng-deep .admin-menu-trigger.mat-mdc-button > .mat-icon:last-child {
+  margin-left: 2px;
+  margin-right: 0;
 }
 
 .notif-btn {
@@ -95,7 +152,11 @@
 
 :host ::ng-deep .nav-btn.active {
   color: var(--color-ink);
-  background-color: var(--color-accent-soft);
+  background-color: transparent;
+}
+
+:host ::ng-deep .nav-btn.active:hover {
+  background-color: transparent;
 }
 
 .cart-btn {
@@ -195,6 +256,9 @@
   justify-content: flex-start;
   padding: var(--space-sm) var(--space-md);
   color: var(--color-ink-2);
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
 }
 
 :host ::ng-deep .mobile-nav-btn.active {
@@ -237,7 +301,18 @@
   z-index: calc(var(--z-modal) - 1);
 }
 
-@media (max-width: 64rem) {
+@media (max-width: 75rem) {
+  .mode-label,
+  .cart-label {
+    display: none;
+  }
+
+  .username {
+    max-width: 96px;
+  }
+}
+
+@media (max-width: 74rem) {
   .desktop-nav {
     display: none;
   }
@@ -248,8 +323,6 @@
 }
 
 @media (max-width: 40rem) {
-  .mode-label,
-  .cart-label,
   .username {
     display: none;
   }
