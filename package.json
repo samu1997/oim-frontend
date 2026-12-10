@@ -8,7 +8,10 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:oim-frontend": "node dist/oim-frontend/server/server.mjs",
-    "prettier:fix": "prettier --write \"src/**/*.{ts,js,json,css,html,scss}\""
+    "prettier:fix": "prettier --write \"src/**/*.{ts,js,json,css,html,scss}\"",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:debug": "playwright test --debug"
   },
   "private": true,
   "dependencies": {
@@ -36,6 +39,7 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.2",
+    "@playwright/test": "^1.65.2",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "jsdom": "^31.0.1",
